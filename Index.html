@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Le Grand Bain</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="Le Grand Bain" />
+<meta name="description" content="Programme de natation — de l'aquaphobie à la liberté aquatique en 7 semaines." />
+<meta name="theme-color" content="#020817" />
+<meta name="mobile-web-app-capable" content="yes" />
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Grand Bain" />
+
+<!-- Manifest inline via JS (single file) -->
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22Le%20Grand%20Bain%22%2C%22short_name%22%3A%22Grand%20Bain%22%2C%22description%22%3A%22Programme%20natation%207%20semaines%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020817%22%2C%22theme_color%22%3A%22%23020817%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%270%200%20512%20512%2527%253E%253Crect%2520width%3D%27512%2527%2520height%3D%27512%2527%2520rx%3D%27100%2527%2520fill%3D%27%2523020817%2527%2F%253E%253Ctext%2520x%3D%27256%2527%2520y%3D%27340%2527%2520font-size%3D%27280%2527%2520text-anchor%3D%27middle%2527%253E%25F0%259F%258C%258A%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+<!-- Apple touch icon (SVG inline as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='lg' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%23020817'/%3E%3Cpath d='M16 64 C30 48,44 80,60 62 C76 44,90 76,104 60' stroke='url(%23lg)' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 76 C30 60,44 92,60 74 C76 56,90 88,104 72' stroke='url(%23lg)' stroke-width='2.5' fill='none' stroke-linecap='round' opacity='0.35'/%3E%3C/svg%3E" />
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #020817; color: #fff; font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+  #app { min-height: 100vh; }
+
+  .glass { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); }
+  .wave-bg { background: radial-gradient(ellipse 90% 50% at 50% -5%, rgba(14,165,233,0.16) 0%, transparent 70%); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 18px; }
+
+  .card-hover { cursor: pointer; transition: transform .25s ease, background .2s; }
+  .card-hover:hover { transform: translateY(-3px); }
+
+  .btn-primary { display: block; width: 100%; background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .2s; text-align: center; }
+  .btn-primary:hover { opacity: .88; }
+  .btn-ghost { background: transparent; border: none; cursor: pointer; font-family: inherit; color: #64748B; font-size: 13px; }
+
+  .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020817; border-top: 1px solid rgba(255,255,255,0.06); padding: 8px 16px 12px; z-index: 100; }
+  .nav-bar-inner { max-width: 520px; margin: 0 auto; display: flex; gap: 6px; }
+  .nav-btn { flex: 1; border: none; cursor: pointer; border-radius: 12px; padding: 7px 4px; background: transparent; color: #64748B; font-family: inherit; transition: background .2s, color .2s; }
+  .nav-btn.active { background: rgba(14,165,233,0.15); color: #38BDF8; }
+  .nav-btn .icon { font-size: 18px; }
+  .nav-btn .label { font-size: 10px; margin-top: 2px; }
+
+  .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+  .score-pill { border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px; background: transparent; cursor: pointer; padding: 10px 4px; font-size: 14px; font-weight: 600; font-family: inherit; color: #64748B; transition: border-color .15s, background .15s, transform .15s, color .15s; }
+  .score-pill:hover { border-color: #0EA5E9; transform: scale(1.08); }
+  .score-pill.selected { background: #0EA5E9; border-color: #0EA5E9; color: #fff; }
+
+  .progress-track { height: 5px; background: #0f172a; border-radius: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #06B6D4); border-radius: 5px; transition: width 1.2s cubic-bezier(.22,1,.36,1); }
+
+  /* Step blocks */
+  .step-block { border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .step-block.instruction { background: rgba(100,116,139,0.1); border: 1px solid rgba(100,116,139,0.2); }
+  .step-block.respiration { background: rgba(94,234,212,0.07); border: 1px solid rgba(94,234,212,0.18); }
+  .step-block.exercice { background: rgba(165,180,252,0.07); border: 1px solid rgba(165,180,252,0.18); }
+  .step-block.pause { background: rgba(252,211,77,0.06); border: 1px solid rgba(252,211,77,0.18); }
+  .step-block.scan { background: rgba(196,181,253,0.07); border: 1px solid rgba(196,181,253,0.18); }
+  .step-block.fin { background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.2); }
+  .step-block.voix { background: rgba(14,165,233,0.05); border: 1px solid rgba(14,165,233,0.12); }
+
+  .step-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .step-block.instruction .step-icon { background: rgba(100,116,139,0.2); }
+  .step-block.respiration .step-icon { background: rgba(94,234,212,0.15); }
+  .step-block.exercice .step-icon { background: rgba(165,180,252,0.15); }
+  .step-block.pause .step-icon { background: rgba(252,211,77,0.12); }
+  .step-block.scan .step-icon { background: rgba(196,181,253,0.15); }
+  .step-block.fin .step-icon { background: rgba(52,211,153,0.15); }
+  .step-block.voix .step-icon { background: rgba(14,165,233,0.12); }
+
+  .step-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .step-block.instruction .step-label { color: #94A3B8; }
+  .step-block.respiration .step-label { color: #5EEAD4; }
+  .step-block.exercice .step-label { color: #A5B4FC; }
+  .step-block.pause .step-label { color: #FCD34D; }
+  .step-block.scan .step-label { color: #C4B5FD; }
+  .step-block.fin .step-label { color: #34D399; }
+  .step-block.voix .step-label { color: #38BDF8; }
+
+  .step-text { font-size: 14px; line-height: 1.65; }
+  .step-block.instruction .step-text { color: #94A3B8; font-style: italic; }
+  .step-block.respiration .step-text { color: #CBD5E1; }
+  .step-block.exercice .step-text { color: #CBD5E1; }
+  .step-block.pause .step-text { color: #CBD5E1; }
+  .step-block.scan .step-text { color: #CBD5E1; }
+  .step-block.fin .step-text { color: #A7F3D0; }
+  .step-block.voix .step-text { color: #CBD5E1; }
+
+  .step-number { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 10px; color: #475569; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+  /* Timer button */
+  .timer-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.25); border-radius: 8px; padding: 4px 10px; font-size: 12px; color: #38BDF8; cursor: pointer; margin-top: 8px; font-family: inherit; font-weight: 500; transition: background .2s; }
+  .timer-btn:hover { background: rgba(14,165,233,0.18); }
+  .timer-btn.running { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #FCA5A5; }
+
+  /* Progress dots */
+  .progress-dots { display: flex; gap: 5px; align-items: center; }
+  .progress-dot { width: 6px; height: 6px; border-radius: 50%; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); transition: background .3s; }
+  .progress-dot.done { background: #0EA5E9; border-color: #0EA5E9; }
+  .progress-dot.current { background: rgba(14,165,233,0.4); border-color: #0EA5E9; }
+
+  .accordion-body { overflow: hidden; transition: max-height .35s ease; max-height: 0; }
+  .accordion-body.open { max-height: 9999px; }
+  .accordion-arrow { transition: transform .2s; display: inline-block; }
+  .accordion-arrow.open { transform: rotate(90deg); }
+
+  .tag { font-size: 11px; padding: 2px 10px; border-radius: 20px; display: inline-block; }
+  .tag-anxieux { background: rgba(244,63,94,0.1); color: #fda4af; border: 1px solid rgba(244,63,94,0.2); }
+  .tag-rouille { background: rgba(20,184,166,0.1); color: #5eead4; border: 1px solid rgba(20,184,166,0.2); }
+  .tag-non { background: rgba(245,158,11,0.1); color: #fcd34d; border: 1px solid rgba(245,158,11,0.2); }
+
+  .fade-in { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
+  .fade-in.d1 { animation-delay: .1s; }
+  .fade-in.d2 { animation-delay: .2s; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: none; } }
+  .pop { animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from { transform:scale(.8); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+  textarea { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; color: #fff; width: 100%; resize: none; font-family: inherit; font-size: 14px; outline: none; line-height: 1.6; }
+  textarea:focus { border-color: #0EA5E9; }
+  textarea::placeholder { color: #475569; }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-thumb { background: rgba(14,165,233,0.25); border-radius: 2px; }
+
+  .seance-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; border: none; background: transparent; cursor: pointer; text-align: left; width: 100%; transition: background .2s; }
+  .seance-row:hover { background: rgba(255,255,255,0.04); }
+
+  .chart-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .chart-fill { width: 100%; border-radius: 3px 3px 0 0; background: #0f172a; transition: height .8s ease, background .3s; }
+  .chart-fill.done { background: #0EA5E9; }
+
+  /* Step nav */
+  .step-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 16px; }
+  .step-nav-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 500; color: #94A3B8; cursor: pointer; font-family: inherit; transition: background .2s, color .2s; }
+  .step-nav-btn:hover { background: rgba(255,255,255,0.08); color: #e2e8f0; }
+  .step-nav-btn.primary { background: linear-gradient(135deg, #0EA5E9, #0284C7); border-color: transparent; color: #fff; }
+  .step-nav-btn.primary:hover { opacity: .88; }
+  .step-nav-btn:disabled { opacity: .3; cursor: default; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const STEP_META = {
+  instruction: { icon:'📋', label:'À savoir', cls:'instruction' },
+  voix:        { icon:'💬', label:'Coaching',  cls:'voix' },
+  respiration: { icon:'💨', label:'Respiration', cls:'respiration' },
+  exercice:    { icon:'💧', label:'Exercice', cls:'exercice' },
+  technique:   { icon:'🏊', label:'Technique', cls:'exercice' },
+  pause:       { icon:'⏸',  label:'Pause', cls:'pause' },
+  scan:        { icon:'🧘', label:'Scan corporel', cls:'scan' },
+  fin:         { icon:'✅', label:'Réflexion', cls:'fin' },
+};
+
+const SCRIPTS = {
+  "s1-1": { titre:"Prise de contact", duree:"20 min", steps:[
+    {t:"instruction", x:"Protocole d'exposition initiale. Objectif : activer le système nerveux parasympathique avant tout contact avec l'eau. Tu ne nages pas aujourd'hui. Tu observes, tu respires, tu ancres."},
+    {t:"voix", x:"L'aquaphobie n'est pas une faiblesse. C'est une réponse de survie que ton cerveau a appris à déclencher dans un contexte précis. Aujourd'hui on ne combat pas cette réponse — on en change le déclencheur. Étape par étape."},
+    {t:"scan", x:"Avant même d'approcher de l'eau : assieds-toi au bord du bassin. Ferme les yeux 30 secondes. Scan de ton corps — où es-tu tendu ? Mâchoires ? Épaules ? Ventre ? Note mentalement ces zones. Ce sont tes marqueurs biologiques du stress. On va les suivre tout au long du programme.", timer:30},
+    {t:"respiration", x:"Cohérence cardiaque — protocole 4-6 : inspire par le nez 4 secondes, expire par la bouche 6 secondes. Cet écart active le nerf vague et déclenche la réponse parasympathique en moins de 90 secondes. 6 cycles maintenant.", timer:60},
+    {t:"voix", x:"Maintenant regarde l'eau sans bouger. Vraiment regarder — 30 secondes. Observer la surface, le reflet, la couleur. L'objectif : dissocier la vue de l'eau du signal d'alarme que ton cerveau lui associe. C'est la désensibilisation par exposition visuelle.", timer:30},
+    {t:"exercice", x:"Lève-toi. Approche-toi du bord. Arrête à 1 mètre de l'eau. Refais ton scan — où est la tension maintenant ? Identifie le point le plus tendu et relâche-le volontairement. Juste ce point."},
+    {t:"respiration", x:"4-6 à nouveau. 6 cycles. Cette fois les yeux ouverts, regardant l'eau.", timer:60},
+    {t:"exercice", x:"Assieds-toi au bord. Enlève tes chaussures. Pose tes pieds sur le carrelage mouillé — pas dans l'eau, juste sur le sol humide. Sens la fraîcheur. La texture. Ce n'est que de l'eau sur du carrelage.", timer:30},
+    {t:"voix", x:"Ton système nerveux vient de faire quelque chose d'important : il a détecté de l'humidité, préparé une réponse de stress, et constaté qu'il n'y avait rien à fuir. Chaque fois que ça se passe, la réponse d'alarme perd un peu de son intensité. C'est de la neuroplasticité en action."},
+    {t:"exercice", x:"Maintenant — et seulement si tu te sens prêt — assieds-toi sur le bord et plonge les pieds dans l'eau. Juste les pieds. Reste assis. Mains sur le bord. Respire. Sens la température autour de tes chevilles. La légère pression. Le fond est sous toi — solide, présent.", timer:60},
+    {t:"scan", x:"Nouveau scan : compare avec ton état au début. Les épaules ? La mâchoire ? Le ventre ? Qu'est-ce qui a changé — même légèrement ? Ton cerveau est en train de recalibrer sa réponse. C'est lent, invisible, et réel."},
+    {t:"fin", x:"Note ton score de confiance (1 = panique totale, 10 = parfaitement serein). Puis écris une phrase : qu'est-ce qui était plus facile que prévu aujourd'hui ?"}
+  ]},
+  "s1-2": { titre:"Contact corporel avec l'eau", duree:"25 min", steps:[
+    {t:"instruction", x:"Désensibilisation somatique progressive. On entre dans l'eau aujourd'hui. L'objectif n'est pas de nager — c'est d'apprendre à ton corps que l'eau est un milieu sûr. Protocole d'escalier sensoriel : chaque étape doit être confortable avant de passer à la suivante."},
+    {t:"voix", x:"Une règle unique : tu ne fais jamais quelque chose tant que tu n'es pas prêt. Le courage ici c'est rester avec la sensation inconfortable juste assez longtemps pour que ton cerveau réalise qu'il n'y a pas de danger réel. C'est différent de se forcer."},
+    {t:"respiration", x:"Cohérence cardiaque 4-6, 6 cycles. Pendant ce temps, regarde l'eau et dis-toi mentalement : l'eau ne fait rien de son propre chef. C'est moi qui décide ce qu'il se passe.", timer:60},
+    {t:"exercice", x:"Entre dans l'eau — petit bain, profondeur genoux maximum. Descends les marches une par une. Arrête-toi à chaque marche 5 secondes. Sens la température monter le long de tes jambes. Si une marche déclenche une tension forte, reste dessus jusqu'à ce qu'elle redescende légèrement avant de continuer."},
+    {t:"scan", x:"Stop. Tu es dans l'eau jusqu'aux genoux. Scan complet : pieds (sens le fond — dur, solide), mollets (sens la pression de l'eau), cuisses, ventre. L'eau te touche mais elle ne te prend pas. Tu peux partir quand tu veux. Tu es là parce que tu l'as choisi."},
+    {t:"exercice", x:"Exercice de contrôle : 5 pas en avant, 5 pas en arrière, 5 pas à droite, 5 pas à gauche. Marche dans l'eau. Sens la résistance — c'est une friction, pas une force hostile. Tu bouges l'eau. Tu la déplaces. Elle s'adapte à toi."},
+    {t:"voix", x:"La peur de l'eau est en grande partie une peur de perdre le contrôle du corps. Ce que tu viens de faire — marcher dans 4 directions — c'est ton corps qui démontre à ton cerveau qu'il garde le contrôle."},
+    {t:"exercice", x:"Trempe tes mains dans l'eau. Écarte les doigts. Sens l'eau passer entre eux. Fais des cercles avec les poignets. Éclabousse légèrement. Objectif : familiariser ta peau avec cette texture.", timer:30},
+    {t:"respiration", x:"4-6, debout dans l'eau. 6 cycles. Pendant que tu respires, pose une main à plat sur la surface. Sens-la se soulever légèrement à chaque inspiration. L'eau et ta respiration, synchronisées.", timer:60},
+    {t:"exercice", x:"Dernière étape si tu es prêt : mouille ton visage avec tes mains mouillées. Joues, front, nuque. Pas d'immersion — juste la sensation de l'eau froide sur la peau. Si tu ressens une tension : expire fort par la bouche — le souffle calme le système nerveux en moins de 3 secondes."},
+    {t:"scan", x:"Scan final. Compare avec le début de séance. Trouve une partie de ton corps moins tendue qu'au départ — même minimalement. Nomme-la mentalement. C'est là que le changement commence."},
+    {t:"fin", x:"Score de confiance aujourd'hui vs séance 1. Quelle sensation t'a le plus surpris — positivement ou négativement ?"}
+  ]},
+  "s1-3": { titre:"Flottaison — principe de poussée d'Archimède", duree:"30 min", steps:[
+    {t:"instruction", x:"Introduction à la flottaison. La plupart des aquaphobes n'ont jamais vraiment expérimenté la poussée d'Archimède de façon consciente. On va le faire aujourd'hui, progressivement, avec un protocole de relâchement musculaire spécifique."},
+    {t:"voix", x:"La poussée d'Archimède est une loi physique. Ton corps, à composition standard, flotte naturellement si tu le laisses faire. Le problème : sous stress, tu contractes tes muscles et tu te bats contre l'eau — ce qui te fait couler. La technique de flottaison c'est 80% de relâchement musculaire et 20% de positionnement."},
+    {t:"respiration", x:"8 cycles 4-6. Sur les 4 derniers cycles, visualise : à chaque expire, tes muscles fondent légèrement. Épaules qui descendent. Mâchoire qui se détend. Ventre qui se relâche.", timer:80},
+    {t:"voix", x:"Technique exacte de la flottaison dorsale : tête en arrière jusqu'aux oreilles dans l'eau, regard au plafond, hanches poussées vers le haut, bras écartés à 45°, jambes légèrement écartées. L'erreur classique : regarder ses pieds — ce geste fait descendre les hanches et tu coules. Yeux au plafond, toujours."},
+    {t:"exercice", x:"Entre dans l'eau — petit bain. Accroupis-toi jusqu'aux épaules en tenant le bord. Reste 20 secondes. Sens le corps allégé. Tes genoux moins lourds. Tes pieds moins lourds. C'est la poussée d'Archimède qui commence à travailler.", timer:20},
+    {t:"exercice", x:"Tentative 1 — double appui : tiens le bord d'une main, l'autre bras écarté. Allonge-toi sur le dos. Tête en arrière — oreilles DANS l'eau. Yeux au plafond. 10 secondes. La main sur le bord ne te soulève pas — elle te sécurise psychologiquement.", timer:10},
+    {t:"scan", x:"Entre les tentatives : scan rapide. Où est la tension ? Souvent c'est le cou — les gens soulèvent la tête par réflexe, ce qui fait couler les hanches. Deuxième zone : le ventre rentré par peur. Un ventre rentré réduit la flottabilité. Ventre souple = meilleure flottaison."},
+    {t:"respiration", x:"Technique de respiration pour flotter : inspire profondément — les poumons remplis d'air sont des ballons intégrés. À l'inspire max, tu flottes mieux. L'erreur : expirer complètement. Garde toujours 30% d'air dans les poumons quand tu flottes."},
+    {t:"exercice", x:"Tentative 2 — appui léger : même position, mais ta main tient juste un doigt sur le bord. Assez pour sentir que tu peux reprendre prise, pas assez pour t'appuyer. 15 secondes.", timer:15},
+    {t:"exercice", x:"Tentative 3 — lâcher 5 secondes : pendant ta flottaison, retire le doigt du bord 5 secondes. Reprends. Répète 3 fois. Si tu coules : tu as probablement expiré trop fort ou regardé tes pieds."},
+    {t:"voix", x:"Les nageurs qui ont peur font souvent une chose : ils cherchent le fond avec leurs pieds dès qu'ils perdent l'équilibre. Ce réflexe brise la position horizontale. La réponse correcte : expire lentement, pousse les hanches vers le haut, garde les yeux au plafond. Pas les pieds vers le bas."},
+    {t:"fin", x:"Combien de secondes consécutives as-tu flotté sans appui ? Quelle partie de ton corps avait le plus de mal à se relâcher ?"}
+  ]},
+  "s2-1": { titre:"Maîtrise de l'expiration subaquatique", duree:"25 min", steps:[
+    {t:"instruction", x:"Protocole respiratoire subaquatique. La respiration est au cœur de 90% des paniques aquatiques. Cette séance programme le bon réflexe par saturation positive : on met la tête sous l'eau 30 fois jusqu'à ce que ce soit automatique."},
+    {t:"voix", x:"Ce que ton corps fait sous stress dans l'eau : il retient son souffle pour économiser l'air. Résultat : le CO2 monte, le signal de panique arrive plus vite. La solution : expirer tôt, expirer long, et toujours inspirer hors de l'eau. Cette règle n'a pas d'exception."},
+    {t:"respiration", x:"Échauffement respiratoire : inspire 3 secondes, expire 6 secondes. 5 fois. Ressens comme l'expiration longue ralentit ton rythme cardiaque. Tu viens d'activer le réflexe vagal — tu peux le déclencher délibérément dans l'eau.", timer:45},
+    {t:"exercice", x:"Série 1 — Calibration des lèvres : baisse la lèvre supérieure jusqu'à l'eau sans immerger. Souffle par la bouche — bulles en surface. 5 expirations. Habituer le visage à sentir l'eau à proximité sans déclencher de réflexe de retrait."},
+    {t:"exercice", x:"Série 2 — Nez dans l'eau : bouche fermée. Baisse le nez jusqu'aux narines. Expire doucement par le nez — petites bulles régulières. Pas trop fort d'un coup — on veut une expiration lente et continue. 8 répétitions."},
+    {t:"voix", x:"Pourquoi expirer par le nez dans l'eau ? La légère surpression dans les voies nasales empêche l'eau d'entrer. C'est pour ça qu'on ne boit pas la tasse quand on expire correctement. Le problème vient toujours du moment où on arrête d'expirer — c'est là que l'eau entre."},
+    {t:"exercice", x:"Série 3 — Visage complet : grande inspire. Plonge le visage entier — nez et bouche dans l'eau. Expire lentement et continuellement, nez ET bouche, 4 à 6 secondes. Remonte. Récupère. 8 répétitions. Si panique : remonte, expire fort hors de l'eau, 3 respirations 4-6, recommence."},
+    {t:"pause", x:"Pause active 60 secondes. Marche doucement dans l'eau. Respire normalement. Observe comment ton corps se sent.", timer:60},
+    {t:"exercice", x:"Série 4 — Rythme natation : inspire hors de l'eau 2 secondes. Tête dans l'eau + expiration continue 4 secondes. Remonte — inspire — tête dans l'eau. 10 répétitions sans s'arrêter. Ce rythme 2/4 est la base du cycle respiratoire en crawl."},
+    {t:"respiration", x:"Test final : ferme les yeux. Reproduis le cycle 2/4 de mémoire, sans compter. Laisse le corps trouver son propre rythme. Quand la respiration devient automatique, la nage devient possible."},
+    {t:"fin", x:"Sur 10 : à quel niveau d'automatisme est ton expiration subaquatique ? 1 = je dois y penser à chaque fois, 10 = c'est naturel. As-tu eu de l'eau dans le nez ? Si oui, tu as arrêté d'expirer avant de remonter."}
+  ]},
+  "s2-2": { titre:"Apnée statique et gestion du signal CO2", duree:"25 min", steps:[
+    {t:"instruction", x:"Protocole d'apnée progressive. L'objectif n'est pas de faire des records — c'est d'apprendre à reconnaître et ne pas répondre impulsivement au signal biologique de manque d'air. Ce signal est inconfortable. Il n'est pas dangereux."},
+    {t:"voix", x:"Le réflexe de panique subaquatique : le CO2 monte — ton cerveau interprète ça comme une urgence — il envoie un signal d'alarme — tu remontes précipitamment. Le problème : ce signal arrive bien avant que tu manques réellement d'oxygène. En apprenant à distinguer signal CO2 inconfortable et manque d'O2 réel, tu reprends le contrôle."},
+    {t:"respiration", x:"Préparation : 4 cycles de respiration nasale profonde — inspire 5 secondes, expire 7 secondes. Ce protocole augmente légèrement la saturation O2 et nettoie le CO2 résiduel. Ne fais pas plus de 4 cycles.", timer:50},
+    {t:"scan", x:"Avant chaque apnée : scan express 10 secondes. Mâchoires desserrées. Langue décollée du palais. Épaules basses. Ventre souple. Mains ouvertes. Ces 5 relâchements réduisent ta consommation d'O2 d'environ 20% pendant l'apnée."},
+    {t:"exercice", x:"Apnée niveau 1 — 5 secondes : inspire normalement (pas max), tête dans l'eau, garde l'air, remonte à 5 secondes. Récupération : 3 respirations normales. Observe : le signal de besoin de respirer arrive-t-il avant ou après 5 secondes ?", timer:5},
+    {t:"voix", x:"Si le signal est arrivé avant 5 secondes, tu avais probablement une tension musculaire élevée. Les muscles contractés consomment plus d'O2 et produisent plus de CO2 — c'est pour ça que la relaxation physique avant l'apnée n'est pas optionnelle, c'est de la physiologie."},
+    {t:"exercice", x:"Apnées niveau 2 — 8 secondes, 3 répétitions : même protocole. Récupération complète entre chaque (4 respirations minimum). Observe à quel moment le signal CO2 arrive. Est-il stable ou change-t-il d'une tentative à l'autre ?", timer:8},
+    {t:"voix", x:"Tu vas peut-être ressentir un léger besoin de remonter à 6-7 secondes. C'est le pic CO2 initial. Si tu attends 2-3 secondes supplémentaires, il y a souvent une micro-fenêtre de confort avant que le signal reprenne plus fort. C'est l'habituation du récepteur."},
+    {t:"exercice", x:"Apnées niveau 3 — 12 secondes, 2 répétitions : si à 10 secondes tu ressens une envie forte de remonter, tu as deux options : remonter (toujours valide) ou faire un micro-relâchement mental et tenir 2 secondes de plus. Ne force pas au-delà.", timer:12},
+    {t:"respiration", x:"Protocole de récupération : après chaque apnée longue, remonte, attends 1 seconde, puis expire par la bouche en premier — expulse le CO2 accumulé. Puis inspire normalement. Ce séquençage évite le vertige léger post-apnée."},
+    {t:"fin", x:"Temps maximum atteint aujourd'hui : _____ secondes. Intensité du signal CO2 sur 10. À quel moment est-il arrivé ? Ce sont tes données de base — on les retrouvera en semaine 7."}
+  ]},
+  "s2-3": { titre:"Intégration respiratoire en déplacement", duree:"30 min", steps:[
+    {t:"instruction", x:"Première intégration respiration + mouvement. C'est la séance charnière de la semaine 2. On ne demande pas une belle technique — on demande un cycle respiratoire fonctionnel en mouvement. Distance maximum : 15 mètres."},
+    {t:"voix", x:"La respiration en nage est contre-intuitive : on inspire sur le côté, pas en levant la tête. Lever la tête fait descendre les hanches, ralentit la nage et augmente la fatigue — ce qui amplifie la panique. Tourner la tête sur le côté, l'oreille dans l'eau, un œil sous l'eau, un œil au-dessus — c'est tout ce dont tu as besoin."},
+    {t:"respiration", x:"Exercice à sec debout au bord : place une main sur le côté de ta tête. Tourne la tête sur le côté comme si tu regardais sur ta droite. Inspire. Reviens face avant. Expire. 10 fois. Sens le mouvement — rotation pure, pas levé.", timer:30},
+    {t:"exercice", x:"Phase 1 — Respiration debout dans l'eau : buste penché à 45°, visage dans l'eau. Expire par le nez et la bouche 3 secondes. Tourne la tête sur le côté. Inspire. Remets le visage dans l'eau. 8 répétitions. Mémoriser la rotation de tête AVANT d'ajouter les bras."},
+    {t:"voix", x:"L'erreur la plus fréquente : inspirer trop tôt ou trop tard. Trop tôt : on inspire avec du CO2 résiduel dans les poumons. Trop tard : on avale de l'eau. La fenêtre d'inspiration est d'environ 1,5 seconde. Elle s'élargit avec la pratique."},
+    {t:"exercice", x:"Phase 2 — Bras + respiration stationnaire : tiens le bord d'une main. L'autre bras fait le mouvement de crawl. Expire dans l'eau. Au 3ème coup de bras, tourne la tête et inspire. 8 répétitions de chaque côté. Tu n'avances pas — tu programmes le mouvement."},
+    {t:"pause", x:"Pause 60 secondes. Marche dans l'eau. Évalue ton niveau d'aisance avec la rotation de tête : confortable, gérable, ou encore stressant ?", timer:60},
+    {t:"exercice", x:"Phase 3 — Déplacement 10-15 mètres : pars en crawl simplifié. Rythme très lent. 3 coups de bras — rotation de tête — inspire — 3 coups de bras — rotation de tête — inspire. Si le souffle se dérègle : arrête-toi, pose les pieds, récupère, repart. Ne jamais continuer en apnée forcée."},
+    {t:"pause", x:"Récupération 45 secondes entre chaque passage.", timer:45},
+    {t:"exercice", x:"Phase 4 — 2ème et 3ème passage : même exercice. Sur le 3ème passage, essaie de réduire les mouvements parasites — coudes hauts, doigts serrés, rotation de bassin légère. Pas besoin de le faire — juste l'intention change quelque chose."},
+    {t:"fin", x:"Combien de cycles respiratoires complets as-tu réussi sans inconfort ? Côté droit ou gauche est plus naturel pour la respiration ?"}
+  ]},
+  "s3-1": { titre:"Position du corps et équilibre horizontal", duree:"30 min", steps:[
+    {t:"instruction", x:"Semaine 3 : Technique crawl. Cette semaine on apprend à nager correctement. Pas de pression — chaque exercice est progressif. Cette séance : la position du corps dans l'eau. C'est la fondation de tout le reste."},
+    {t:"voix", x:"Le crawl efficace repose sur un corps horizontal et aligné, comme une flèche dans l'eau. Plus le corps est incliné vers le bas, plus la résistance est forte et plus tu t'épuises. L'objectif : maintenir la tête neutre, les hanches hautes, et le corps le plus horizontal possible."},
+    {t:"respiration", x:"Activation 4-6, 6 cycles. Pendant les 3 derniers, visualise ton corps comme une planche rigide à la surface de l'eau — horizontal, léger, filant.", timer:60},
+    {t:"technique", x:"Position de la tête — exercice à sec : tiens-toi debout, colonne droite. Regarde le sol à 45°. C'est approximativement la position de ta tête en crawl — pas vers le bas à 90°, pas vers l'avant. Juste légèrement inclinée. La nuque est dans le prolongement de la colonne."},
+    {t:"exercice", x:"Exercice de planche : en petit bain, pousse depuis le bord avec les deux pieds. Bras tendus devant, mains jointes. Corps droit. Laisse-toi glisser 5 mètres. Sens ta position dans l'eau : tes hanches sont-elles à la surface ou qui descendent ? Si elles descendent, tu regardes trop vers le bas.", timer:null},
+    {t:"technique", x:"Gainage aquatique : pendant la glisse, contracte légèrement les abdominaux et les fessiers — comme si tu voulais allonger ton corps. Ce gainage léger maintient les hanches en surface sans effort de jambes. C'est la colonne vertébrale qui travaille, pas les bras."},
+    {t:"exercice", x:"5 répétitions de glisse depuis le bord. Sur chaque répétition, améliore un point : position de la tête, gainage, mains jointes. Entre chaque : 30 secondes de récupération.", timer:null},
+    {t:"voix", x:"Les nageurs débutants compensent souvent un mauvais équilibre horizontal par des efforts de jambes excessifs. Résultat : ils s'épuisent en 25 mètres. Un corps bien équilibré à l'horizontal ne nécessite qu'un kick léger pour se maintenir en surface."},
+    {t:"exercice", x:"Exercice d'alignement latéral : dans l'eau jusqu'à la taille, étends les bras devant toi à la surface. Tourne le buste de 45° sur la droite, puis sur la gauche. Sens comment la rotation part des hanches et des épaules — pas de la tête. C'est la rotation de buste du crawl."},
+    {t:"exercice", x:"Glisse avec rotation : même exercice de glisse depuis le bord, mais cette fois laisse le corps tourner légèrement d'un côté pendant la glisse (comme si tu regardais vers le bas et sur le côté). 5 répétitions de chaque côté."},
+    {t:"fin", x:"Tes hanches restaient-elles à la surface pendant la glisse ? Quel exercice t'a le plus aidé à sentir la position horizontale ?"}
+  ]},
+  "s3-2": { titre:"Le kick — battement de jambes crawl", duree:"30 min", steps:[
+    {t:"instruction", x:"Le battement de jambes. Le kick en crawl est souvent mal exécuté : trop d'amplitude, genoux trop fléchis, chevilles raides. Résultat : ça ne sert à rien et ça épuise. On corrige tout ça aujourd'hui."},
+    {t:"voix", x:"Le kick efficace en crawl : amplitude réduite (30-40 cm entre les pieds au maximum), jambes quasi tendues avec un léger fléchissement du genou sur le battement descendant seulement, chevilles souples et relâchées. Les pieds doivent être en légère extension, comme si tu portais des palmes. C'est la souplesse des chevilles qui crée la propulsion, pas la force des jambes."},
+    {t:"technique", x:"Test de souplesse des chevilles à sec : assis sur le bord, pieds dans l'eau. Fais des cercles avec les chevilles — dans les deux sens. Puis pointe les pieds vers le bas (extension) — vers le haut (flexion). Plus tu peux pointer les pieds vers le bas, plus ton kick sera efficace."},
+    {t:"exercice", x:"Kick en tenant le bord : tiens le bord à deux mains, corps horizontal dans l'eau (appui sur les avant-bras si besoin). Commence le battement de jambes. Amplitude petite — imagine que tu bats des pieds dans un espace de 30 cm. Genoux presque tendus. Chevilles souples. 30 secondes.", timer:30},
+    {t:"voix", x:"Erreurs les plus fréquentes du kick : 1) genoux trop fléchis (comme du vélo) — le genou remonte vers la surface et crée de la résistance. 2) amplitude trop grande — épuisant et peu propulsif. 3) chevilles raides — pieds qui font des palettes carrées au lieu de fouets."},
+    {t:"exercice", x:"Kick de qualité — 3 séries de 30 secondes : concentre-toi sur UNE chose à la fois. Série 1 : amplitude réduite. Série 2 : chevilles souples. Série 3 : genoux presque tendus. Récupération 20 secondes entre chaque série.", timer:30},
+    {t:"technique", x:"Rythme du kick : en crawl de fond (longue distance), le rythme standard est 2 battements par cycle de bras (un battement par bras). En sprint : 6 battements par cycle. Pour toi, commence avec 2 battements — c'est le plus économique."},
+    {t:"exercice", x:"Kick avec respiration : tiens le bord d'une main, l'autre bras le long du corps. Bats des pieds. Toutes les 5 secondes, tourne la tête sur le côté et inspire. C'est l'intégration kick + respiration avant d'ajouter les bras.", timer:null},
+    {t:"exercice", x:"Planche + kick : prends une planche de natation (ou tiens les deux bras tendus sans planche). 25 mètres de kick uniquement. Attention : ne regarde pas tes pieds — tête dans l'eau, regard vers le bas à 45°, tourne la tête pour respirer."},
+    {t:"pause", x:"Récupération complète 60 secondes.", timer:60},
+    {t:"exercice", x:"2ème passage planche + kick : 25 mètres. Sur ce passage, concentre-toi sur la souplesse des chevilles. Imagine que tes pieds fouettent l'eau comme des ailerons de dauphin — souple, fluide, pas mécanique."},
+    {t:"fin", x:"Tes jambes se fatiguaient-elles rapidement ? Si oui, l'amplitude est probablement trop grande. Note aussi : côté droit ou gauche semble plus puissant dans le kick ?"}
+  ]},
+  "s3-3": { titre:"La traction — mouvement des bras en crawl", duree:"35 min", steps:[
+    {t:"instruction", x:"La traction bras. C'est le moteur principal du crawl. Une bonne traction peut te faire nager deux fois plus loin avec le même effort. Une mauvaise traction te fatigue sans te propulser."},
+    {t:"voix", x:"La traction crawl se décompose en 4 phases : 1) L'entrée — la main entre dans l'eau doigt majeur en premier, dans le prolongement de l'épaule (pas trop loin, pas trop près). 2) La prise d'appui — le bras s'étend en avant sous l'eau, puis le coude fléchit en premier. 3) La traction — le bras tire de la hanche vers la cuisse en suivant une ligne droite sous le corps. 4) La sortie — la main sort à la hauteur de la cuisse, coude en premier, épaule qui hausse."},
+    {t:"technique", x:"Exercice à sec — debout : mime le mouvement de bras crawl lentement. Bras devant, coude qui fléchit, main qui descend sous le buste, puis pousse vers la cuisse. Sens le rôle des épaules — elles ne restent pas fixes, elles tournent avec le mouvement. C'est la rotation de buste."},
+    {t:"technique", x:"L'erreur du bras croisé : beaucoup de nageurs débutants font entrer la main dans l'eau au-delà de la ligne centrale du corps (au-delà de leur nez). Résultat : le bras pousse l'eau de côté au lieu de vers l'arrière, et le corps zigzague. La main doit entrer dans le prolongement de l'épaule."},
+    {t:"exercice", x:"Exercice du coude haut : en eau peu profonde, debout, bras dans l'eau, mimes la phase de traction en gardant le coude TOUJOURS plus haut que la main pendant la traction. Imagine que tu tires sur une corde fixée au fond — coude qui plie d'abord, puis main qui suit vers la hanche. 10 répétitions de chaque bras."},
+    {t:"exercice", x:"Nage au ralenti — 1 bras à la fois : nage en crawl mais utilise un bras à la fois. L'autre bras tendu devant (en flèche). Concentre-toi sur la qualité d'une seule traction. 25 mètres bras droit, 25 mètres bras gauche. Rythme très lent.", timer:null},
+    {t:"voix", x:"La rotation de buste est l'élément le plus sous-estimé du crawl. Quand ton bras droit tire, ton buste doit tourner vers la droite — environ 30-45°. Cette rotation augmente la portée de ta traction de 15 à 20%. Ce n'est pas un mouvement à faire consciemment — il arrive naturellement quand les épaules sont relâchées."},
+    {t:"exercice", x:"Coordination 2 bras : nage crawl complet à vitesse réduite. Concentre-toi sur l'alternance : pendant que le bras droit tire, le bras gauche s'étend devant. Il y a toujours un bras en avant et un bras en arrière. 2 x 25 mètres.", timer:null},
+    {t:"pause", x:"Récupération 90 secondes.", timer:90},
+    {t:"exercice", x:"Nage complète avec intention : 25 mètres en crawl complet. Sur ce passage, pense à une seule chose : l'entrée de la main dans l'eau dans le prolongement de l'épaule. Juste ça. Un seul point d'attention."},
+    {t:"fin", x:"Le mouvement de bras te semblait-il naturel ou forcé ? Quel des 4 phases (entrée, prise d'appui, traction, sortie) était la plus difficile à conscientiser ?"}
+  ]},
+  "s4-1": { titre:"Traversée de la ligne de profondeur", duree:"30 min", steps:[
+    {t:"instruction", x:"Semaine 4 : Profondeur. Tu as maintenant les bases techniques. Cette semaine on les confronte à la profondeur — le déclencheur principal de l'aquaphobie chez l'adulte."},
+    {t:"voix", x:"Un fait physique fondamental : ta flottabilité est identique en eau à 1 mètre et en eau à 3 mètres. L'eau ne t'attire pas plus fort vers le fond si elle est plus profonde. Ce que tu ressens comme une aspiration vers le bas en eau profonde est créé par ton cerveau, pas par la physique. Ton corps ne sait pas quelle profondeur il y a sous lui — ce sont tes yeux qui transmettent cette information."},
+    {t:"respiration", x:"Protocole pré-exposition : 8 cycles 4-6. Pendant les 4 derniers, visualise l'eau comme un support solide. Cette visualisation prépare le cortex préfrontal à moduler la réponse amygdalienne.", timer:80},
+    {t:"exercice", x:"Étape 1 — Contact visuel avec la ligne : observe la ligne de changement de profondeur depuis le petit bain. Note ta réaction physique — augmentation cardiaque ? Tension dans les épaules ? Ces données, pas des jugements.", timer:30},
+    {t:"exercice", x:"Étape 2 — Pieds sur la ligne : mets-toi exactement sur la ligne. Un pied dans le petit bain, un pied dans le grand bain. Reste 30 secondes. Sens le sol des deux côtés. Il est identique.", timer:30},
+    {t:"voix", x:"Ce moment sur la ligne est symboliquement puissant. En restant dessus et en réalisant qu'il ne se passe rien, tu envoies un signal correctif à l'amygdale : cette frontière n'est pas un danger. Répété suffisamment, ce signal finit par l'emporter."},
+    {t:"exercice", x:"Étape 3 — 2 mètres dans le grand bain, appui couloir : traverse la ligne en tenant le couloir d'une main. Avance de 2 mètres. Stop. Regarde devant — pas sous toi. Reste 20 secondes.", timer:20},
+    {t:"scan", x:"Scan corporel en eau profonde : tensions différentes de tout à l'heure ? Plus fortes ? Moins fortes ? La plupart rapportent une tension maximale au moment de traverser la ligne, puis une légère diminution une fois de l'autre côté. C'est l'habituation qui commence."},
+    {t:"exercice", x:"Étape 4 — 2 mètres sans appui : traverse la ligne. Lâche le couloir. Avance de 2 mètres. Flotte ou marche sur place. 15 secondes. Si panique avant 15 secondes : reprends le couloir. Ce n'est pas un recul — c'est la gestion correcte.", timer:15},
+    {t:"exercice", x:"Étape 5 — Crawl 10 mètres en grand bain : en utilisant la technique apprise cette semaine, nage 10 mètres dans le grand bain. Appui bord si besoin au retour. L'objectif : appliquer la technique crawl dans un espace qui génère de l'anxiété. La technique est ton ancrage."},
+    {t:"voix", x:"Tu viens de nager en crawl en eau profonde. Ce n'est pas anodin. Chaque exposition réussie sans incident recalibre la réponse de ton cerveau à ce stimulus."},
+    {t:"fin", x:"Combien de traversées as-tu effectuées ? Describe en une phrase ce que tu as ressenti au moment exact où tu as lâché le couloir."}
+  ]},
+  "s4-2": { titre:"Flottaison et crawl en eau profonde", duree:"30 min", steps:[
+    {t:"instruction", x:"Flottaison autonome et crawl en eau profonde. On combine les deux compétences acquises : la flottaison (semaine 1) et la technique crawl (semaine 3) dans un environnement qui génère encore de l'anxiété."},
+    {t:"voix", x:"La flottaison en eau profonde est souvent plus facile qu'en eau peu profonde — psychologiquement paradoxal, mais physiquement logique. En eau profonde, rien ne te restreint vers le bas. Tu flottes autant qu'en petit bain, avec plus d'espace. Laisse ce paradoxe te rassurer."},
+    {t:"respiration", x:"6 cycles 4-6. Pendant le dernier, inspire à fond et retiens 3 secondes — ressens tes poumons se dilater et ton torse se soulever. C'est la sensation que tu cherches pendant la flottaison.", timer:60},
+    {t:"exercice", x:"Flottaison dorsale en eau profonde — progression : dos au bord du grand bain, deux mains sur le bord derrière toi. Allonge-toi sur le dos. Tête en arrière, oreilles dans l'eau. Pousse les hanches vers le haut. Regard au plafond. 30 secondes.", timer:30},
+    {t:"scan", x:"Scan en position flottaison : 1) le cou qui pousse la tête hors de l'eau par réflexe — relâche. 2) le ventre rentré — relâche. 3) les genoux qui cherchent le fond — relâche. Ces 3 relâchements font remonter les hanches."},
+    {t:"exercice", x:"Lâcher progressif : d'abord une main, puis un doigt, puis 5 secondes sans appui, puis 10 secondes, puis 20 secondes. Entre chaque palier : 3 respirations 4-6. Objectif de cette séance : 20 secondes de flottaison dorsale autonome en eau profonde.", timer:20},
+    {t:"voix", x:"Maintenant on passe au crawl. Tu connais la technique. Tu l'as pratiquée. Tu l'appliques maintenant dans le grand bain. La profondeur sous toi ne change rien à ta capacité à nager — elle ne change que ta perception. Et ta perception est entraînable."},
+    {t:"exercice", x:"Crawl 25m en grand bain : départ depuis le bord. Technique : position horizontale, kick réduit, entrée de main dans le prolongement de l'épaule, rotation de tête pour respirer. Rythme lent et régulier. Objectif : arriver à l'autre bout sans panique.", timer:null},
+    {t:"pause", x:"Récupération 90 secondes au bord d'arrivée. Scan. Évalue ton état.", timer:90},
+    {t:"exercice", x:"Crawl retour 25m : même protocole. Sur ce passage, ajoute une intention sensorielle : pendant que tu nages, sens la pression de l'eau sur tes paumes à chaque traction. Cette focalisation déplace l'attention de l'anxiété vers la sensation."},
+    {t:"fin", x:"As-tu terminé les 2 x 25m ? Compare l'état d'anxiété au départ vs à l'arrivée. Qu'est-ce qui a changé entre la longueur aller et la longueur retour ?"}
+  ]},
+  "s4-3": { titre:"Exploration verticale — plongée et récupération", duree:"30 min", steps:[
+    {t:"instruction", x:"Introduction à la verticalité aquatique. La plongée en apnée déclenche le réflexe de plongée des mammifères — un réflexe neurologique qui ralentit le rythme cardiaque dès que le visage touche l'eau froide. Ce réflexe joue en ta faveur."},
+    {t:"voix", x:"La peur du fond est souvent une peur de l'inconnu ou de la distance. Aujourd'hui, en voyant le fond clairement depuis la surface et en y allant délibérément, tu remplaces l'inconnu par du concret. Le cerveau gère mieux le concret que l'imaginaire."},
+    {t:"respiration", x:"5 cycles 4-6. Puis 3 respirations plus profondes — inspire 4s, expire 8s. Ce protocole charge tes poumons et nettoie le CO2 résiduel. Pas plus de 3 cycles profonds.", timer:60},
+    {t:"exercice", x:"Phase 1 — Vue du fond depuis la surface : en eau profonde, tiens le couloir. Plonge le visage et regarde vers le bas — vois le fond. 5 secondes. Remonte. Objectif : dissocier voir le fond de signal de danger. Le fond est visible, loin, et tu es en surface.", timer:5},
+    {t:"exercice", x:"Phase 2 — Demi-plongée : inspire bien. Plonge à mi-corps — tête et épaules sous l'eau, hanches à la surface. Regarde vers le bas. Expire lentement. 8 secondes. Remonte. Récupère. 4 répétitions.", timer:8},
+    {t:"voix", x:"Ce moment où tu décides d'aller vers le bas est un renversement psychologique majeur. Pendant des années, toute ton énergie dans l'eau allait vers le haut. Là, tu vas délibérément vers le fond. Ce n'est pas de la bravoure — c'est de la reprogrammation."},
+    {t:"exercice", x:"Phase 3 — Plongée en petit bain (max 1m20) : lâche un objet qui coule (pièce). Regarde-le descendre. Plonge pour l'atteindre. Il n'est pas nécessaire de le toucher — approche-t'en le plus possible. 3 tentatives.", timer:null},
+    {t:"exercice", x:"Phase 4 — Grand bain, profondeur réelle : dépose l'objet en grand bain. Plonge. Objectif : toucher l'objet ou le fond. Entre chaque tentative : remonte, récupère complètement (4 respirations minimum), rescan musculaire, recommence. 5 tentatives.", timer:null},
+    {t:"scan", x:"Après chaque plongée réussie : identifie une sensation positive (le silence, la légèreté, la vue, le calme). Ancre-la mentalement. Elle sera ta ressource lors des prochaines plongées."},
+    {t:"fin", x:"Profondeur maximum atteinte (estimation). Nombre de tentatives réussies. Qu'est-ce qui a changé entre la première et la dernière tentative ?"}
+  ]},
+  "s5-1": { titre:"Coordination complète du crawl — assemblage final", duree:"35 min", steps:[
+    {t:"instruction", x:"Semaine 5 : Endurance et coordination. Tu as appris la position, le kick, la traction, la respiration. Cette séance assemble tout en un mouvement fluide et conscient. C'est la séance technique centrale du programme."},
+    {t:"voix", x:"Un crawl efficace n'est pas la somme de parties séparées — c'est un flux continu. La rotation de buste entraîne l'épaule qui entraîne le bras qui entre dans l'eau pendant que l'autre bras tire. Le kick maintient l'équilibre. La respiration se greffe sur la rotation. Tout est lié."},
+    {t:"respiration", x:"Activation 6 cycles 4-6. Visualise ton crawl idéal : corps horizontal, bras alternés fluides, tête qui tourne pour respirer, pieds qui battent régulièrement.", timer:60},
+    {t:"technique", x:"Révision des 4 points clés avant de nager : 1) Entrée de main dans le prolongement de l'épaule. 2) Coude haut pendant la traction. 3) Rotation de tête — pas levé. 4) Kick amplitude réduite, chevilles souples."},
+    {t:"exercice", x:"Échauffement technique — 2 x 25m au ralenti : nage crawl à 50% de ta vitesse normale. Objectif : sentir chaque phase du mouvement séparément. Ce n'est pas lent par manque de capacité — c'est lent par choix technique.", timer:null},
+    {t:"pause", x:"Pause 60 secondes. Identifie le point qui te semblait le plus difficile dans l'échauffement.", timer:60},
+    {t:"exercice", x:"Exercice par focus — 4 x 25m : chaque longueur avec un seul point d'attention. L25m 1 : entrée de main. L25m 2 : rotation de tête. L25m 3 : coude haut. L25m 4 : kick souple. Pause 30 secondes entre chaque longueur.", timer:null},
+    {t:"voix", x:"La nage de qualité, c'est nager moins vite mais avec moins d'effort. Si tu utilises 80% de ton énergie pour maintenir la surface, il ne reste que 20% pour avancer. Un bon équilibre horizontal te permet d'utiliser 60% pour la propulsion. La technique n'est pas un luxe — c'est de l'efficacité."},
+    {t:"exercice", x:"Nage d'assemblage — 3 x 25m à rythme confortable : cette fois, ne pense à rien de précis. Laisse le corps nager avec ce qu'il a appris. Observe ce qui se passe naturellement. C'est le début de l'automatisation.", timer:null},
+    {t:"pause", x:"Récupération 90 secondes.", timer:90},
+    {t:"exercice", x:"Dernier passage — 50m continu : 2 longueurs sans s'arrêter. Rythme choisi par toi. Technique au mieux que tu peux. L'objectif est la continuité, pas la perfection."},
+    {t:"fin", x:"Quel point technique s'est le plus amélioré depuis la semaine 3 ? Quel point nécessite encore du travail ? Le crawl commence-t-il à se sentir plus naturel ?"}
+  ]},
+  "s5-2": { titre:"Nage continue 100m — endurance mentale et physique", duree:"35 min", steps:[
+    {t:"instruction", x:"Premier effort significatif : 100 mètres continus. Pour beaucoup c'est la première fois. On y va avec une stratégie mentale précise et une gestion du rythme rigoureuse."},
+    {t:"voix", x:"Les 100 mètres se déroulent en 2 phases mentales prévisibles. Phase 1 (0-50m) : tout va bien, le corps est frais. Phase 2 (50-100m) : le doute peut s'installer, la respiration peut se dérégler. La clé de la phase 2 : ralentir légèrement et allonger l'expiration. Pas accélérer — ralentir."},
+    {t:"respiration", x:"Activation pré-nage : 8 cycles 4-6. Sur les 4 derniers, installe un ancrage mental : à chaque expire, dis mentalement je continue. Ce mot sera ton outil au moment du doute.", timer:80},
+    {t:"exercice", x:"Échauffement 2 x 25m très lents : calibre ton rythme. Le rythme de l'échauffement est celui que tu maintiens pendant les 100m. Pas plus vite.", timer:null},
+    {t:"voix", x:"Stratégie de rythme : choisis un tempo de bras auquel tu pourrais nager 10 minutes sans t'arrêter. Probablement 50-60% de ta capacité max. Les nageurs anxieux partent trop vite par stress, s'épuisent à mi-parcours et paniquent. Pars lent. Arrive serein."},
+    {t:"exercice", x:"Départ des 100m : 4 longueurs. Rythme choisi. Sur chaque virage, 3 secondes de contact avec le bord — pas plus. À la longueur 2, si l'envie d'arrêter arrive : dis mentalement je continue, ralentis légèrement, allonge l'expiration.", timer:null},
+    {t:"voix", x:"Mindfulness aquatique : pendant la nage, porte ton attention sur UNE sensation — la pression de l'eau sur tes paumes à chaque traction. Cette focalisation sensorielle déplace le cerveau de l'anxiété vers le présent."},
+    {t:"pause", x:"Arrivée au bord : 60 secondes de récupération. Mains sur le bord. Scan. Note ton état.", timer:60},
+    {t:"fin", x:"As-tu terminé les 100m en continu ? À quelle longueur le doute est-il arrivé ? Qu'est-ce qui t'a permis de continuer ? Compare ton niveau d'anxiété au départ vs à l'arrivée."}
+  ]},
+  "s5-3": { titre:"Nage libre en espace ouvert — sortie des couloirs", duree:"30 min", steps:[
+    {t:"instruction", x:"Nage en espace non contraint. Les couloirs sont rassurants car ils donnent une direction et des bords à portée. Les retirer est une étape importante vers l'autonomie réelle — mer, lac, piscine en plein air. On commence ici."},
+    {t:"voix", x:"Ce que les couloirs t'apportent inconsciemment : un sens de la direction, une limite physique à portée, un cadre visuel clair. Ce que la mer ou un lac n'apportent pas. Aujourd'hui on retire les couloirs pour entraîner ton système nerveux à fonctionner sans ces béquilles."},
+    {t:"respiration", x:"Ancrage pré-séance : 6 cycles 4-6. Formule mentale : je sais nager. Je connais mon corps dans l'eau. L'espace autour de moi ne change pas ces deux faits. Répète 3 fois.", timer:60},
+    {t:"exercice", x:"Exercice 1 — Diagonale grand bain : nage en diagonale d'un coin à l'autre du grand bain. Pas de ligne à suivre. Regarde un point fixe en face de toi et nage vers lui. 3 diagonales aller-retour. Entre chaque : 30 secondes de flottaison dorsale au centre."},
+    {t:"voix", x:"Regarder devant, pas en bas : le regard vers le bas déclenche une activation du cortex visuel qui amplifie la perception de profondeur. Le regard horizontal — vers l'horizon de l'eau — est neuralement plus neutre."},
+    {t:"exercice", x:"Exercice 2 — Nage en cercle : nage en cercle autour du centre du grand bain. Diamètre approximatif 8 mètres. 3 cercles complets. Objectif : désorientation douce du repère directionnel — ton corps doit s'orienter seul."},
+    {t:"exercice", x:"Exercice 3 — Point mort central : nage jusqu'au centre du grand bain. Arrête-toi. Flotte ou fais du sur-place. Aucun bord à portée. Regarde dans toutes les directions. Tu es au milieu. Tu es en sécurité. 20 secondes.", timer:20},
+    {t:"scan", x:"En flottaison au centre : qu'est-ce que tu ressens quand aucun bord n'est accessible sans nager ? Est-ce différent du bord ? Cette différence, c'est la mesure de ta dépendance aux appuis visuels. Elle va diminuer."},
+    {t:"exercice", x:"Exercice 4 — Nage libre 5 minutes : nage où tu veux, comme tu veux. Pas de contrainte de direction, de style, de distance. Explore. Change de direction. Plonge si l'envie te prend. C'est toi qui décides.", timer:300},
+    {t:"fin", x:"Écris 3 mots qui décrivent ce que tu as ressenti pendant la nage libre. Compare avec 3 mots qui auraient décrit l'eau pour toi en semaine 1."}
+  ]},
+  "s6-1": { titre:"Gestion de l'imprévu — chute simulée et récupération", duree:"30 min", steps:[
+    {t:"instruction", x:"Semaine 6 : Situations inattendues. La vraie autonomie dans l'eau, c'est savoir quoi faire quand ça ne se passe pas comme prévu. Chute depuis un bateau, glissade au bord, vague imprévue. On programme les bons réflexes."},
+    {t:"voix", x:"La séquence de survie aquatique que tout nageur doit intégrer : 1) Expire immédiatement en entrant dans l'eau — l'expiration force l'ouverture des voies respiratoires et empêche l'inspiration réflexe d'eau. 2) S'orienter — trouver la surface, trouver le bord. 3) Nager calmement vers la sécurité. Dans cet ordre. Toujours."},
+    {t:"respiration", x:"Préparation : 6 cycles 4-6. Visualise la séquence : tu entres dans l'eau, tu expires, tu t'orientes, tu nages. Fais-le mentalement 3 fois avant de le faire physiquement.", timer:60},
+    {t:"exercice", x:"Entrée 1 — Glissade assis : assieds-toi au bord du grand bain, pieds dans l'eau. Laisse-toi glisser sans t'accrocher. Au moment de l'entrée : expire par la bouche — immédiatement. Une fois dans l'eau : oriente-toi, localise le bord, nage vers lui. Conscient et délibéré."},
+    {t:"voix", x:"L'erreur la plus fréquente lors d'une chute : inspirer par réflexe de peur au moment de l'impact. L'expiration immédiate n'est pas intuitive — c'est pour ça qu'on la pratique ici, dans un contexte contrôlé, jusqu'à ce qu'elle devienne le nouveau réflexe."},
+    {t:"exercice", x:"Entrées 2, 3, 4 — variation de position : glissade debout pieds en premier, glissade sur le côté, glissade en avant. Entre chaque : remonte seul depuis le grand bain (bord ou échelle), récupère, rescan, recommence. Chaque remontée doit être autonome."},
+    {t:"exercice", x:"Phase critique — remontée sans aide : une fois dans l'eau après une entrée simulée, remonte au bord sans aide. Technique : bras sur le bord, sortir les hanches, sortir les jambes. Essaie le bord avant l'échelle."},
+    {t:"exercice", x:"Entrée 5 — scénario complet : glissade debout, expire, oriente-toi 3 secondes sans aide visuelle, nage 15 mètres vers le bord opposé en crawl, remonte seul. Objectif : tout gérer en moins de 30 secondes."},
+    {t:"scan", x:"Compare le niveau de stress à l'entrée 1 vs l'entrée 5. La courbe est presque toujours descendante — chaque entrée réussie réduit l'activation de l'amygdale. C'est de la désensibilisation comportementale."},
+    {t:"fin", x:"À quel moment as-tu ressenti le plus de stress ? La technique de l'expiration immédiate était-elle automatique à la 5ème entrée ?"}
+  ]},
+  "s6-2": { titre:"Désorientation visuelle et proprioception aquatique", duree:"30 min", steps:[
+    {t:"instruction", x:"Entraînement proprioceptif. La vision est le sens dominant en natation pour la plupart des gens. Quand elle est altérée (eau trouble, nuit, vague), le système nerveux peut paniquer. On entraîne aujourd'hui les capteurs corporels non-visuels."},
+    {t:"voix", x:"La proprioception aquatique c'est la capacité à savoir où est ton corps dans l'eau sans les yeux. En mer ou en lac, l'eau est souvent trouble, la lumière différente, la profondeur invisible. Les nageurs expérimentés utilisent la pression de l'eau sur leur peau, la résistance sur leurs paumes, la tension dans leurs épaules pour s'orienter."},
+    {t:"respiration", x:"Activation sensorielle à sec : ferme les yeux. Étends les bras devant toi. Sens le poids de tes bras dans l'air. La pression de l'air sur ta peau. Le sol sous tes pieds. Ouvre les yeux. Tu viens d'activer consciemment tes capteurs proprioceptifs.", timer:30},
+    {t:"exercice", x:"Phase 1 — Nage yeux ouverts sans lunettes : 25 mètres. Vision floue — intentionnel. Concentre-toi sur les sensations : pression de l'eau sur tes paumes à la traction, rotation de ton buste, battement de tes pieds. Nage à tes informations corporelles."},
+    {t:"voix", x:"L'eau brouille la vue et c'est inconfortable si tu t'appuies dessus pour te sécuriser. Mais voici ce que tu constates : tu avances quand même. Ton corps sait nager même quand tes yeux ne voient pas clairement."},
+    {t:"exercice", x:"Phase 2 — Nage yeux mi-fermés : 25 mètres. Tu vois des formes, pas des détails. Essaie de détecter quand tu approches du bord par la résistance de l'eau qui augmente légèrement (la paroi crée une légère compression)."},
+    {t:"exercice", x:"Phase 3 — Exercice de localisation : au centre du grand bain, ferme les yeux et fais 3 tours sur toi-même en flottant. Ouvre les yeux. Localise le bord le plus proche sans hésiter. Nage vers lui. Répète 3 fois."},
+    {t:"voix", x:"Ce que tu développes s'appelle le schéma corporel aquatique — la représentation mentale de ton corps dans l'espace aquatique sans la vision. C'est ce qui permet à un nageur de mer de ne pas paniquer quand une vague le retourne."},
+    {t:"exercice", x:"Phase 4 — Nage yeux fermés guidée : 15 mètres maximum, une main légèrement tendue devant. Yeux complètement fermés. Nage. Sens quand ta main touche le bord. Si anxiété : ouvre les yeux immédiatement — c'est autorisé à tout moment."},
+    {t:"fin", x:"Quelle sensation nouvelle as-tu identifiée dans ton corps pendant la nage sans vision claire ? Décris une information corporelle que tu utilisais sans t'en rendre compte."}
+  ]},
+  "s6-3": { titre:"Séance d'autonomie — tu diriges", duree:"35 min", steps:[
+    {t:"instruction", x:"Test d'autonomie guidée. Pas de consignes pendant la nage. Cette séance mesure ce que tu as réellement intégré — pas ce que tu sais faire quand quelqu'un te guide, mais ce que tu fais quand tu es seul."},
+    {t:"voix", x:"Un expert en aquaphobie ne mesure pas le progrès par la distance nagée ou le style. Il le mesure par une question : est-ce que la personne peut décider seule de ce qu'elle fait dans l'eau, et l'exécuter sans aide extérieure ? Aujourd'hui c'est exactement ça le test."},
+    {t:"respiration", x:"Dernière fois que je te guide pour la respiration : 6 cycles 4-6. Installe ton état. À partir de maintenant dans cette séance, tu gères ta respiration de façon autonome.", timer:60},
+    {t:"exercice", x:"Bloc 1 — Flottaison dorsale autonome en eau profonde : sans instruction de durée. Tu t'installes, tu flottes, tu décides quand tu t'arrêtes. Objectif minimal : 20 secondes."},
+    {t:"exercice", x:"Bloc 2 — 2 x 50 mètres continus : rythme et style choisis par toi. Gestion de la respiration entièrement autonome. Récupération entre les deux longueurs : décide toi-même de quand tu repars."},
+    {t:"exercice", x:"Bloc 3 — Plongée récupération d'objet en grand bain : technique de plongée, profondeur et nombre de tentatives décidés par toi."},
+    {t:"voix", x:"Si tu bloques sur un exercice — note exactement où tu bloques. Est-ce un blocage technique (je ne sais pas comment faire) ou émotionnel (je sais comment faire mais quelque chose m'en empêche) ? Cette distinction est la plus importante du programme."},
+    {t:"exercice", x:"Bloc 4 — Libre 10 minutes : nage comme tu veux. Explore. Joue. Répète quelque chose que tu veux consolider. Repose-toi en flottant. C'est ton temps, ton eau, ton corps.", timer:600},
+    {t:"scan", x:"Scan final de la séance : compare avec ton état en séance 1. Où était la tension dans ton corps alors ? Où est-elle maintenant ? Qu'est-ce qui a disparu ? Qu'est-ce qui reste ?"},
+    {t:"fin", x:"Note globale de confiance (1-10). Écris en 2-3 phrases : où en es-tu par rapport à ton objectif de départ ? Qu'est-ce que tu veux encore travailler lors des 3 dernières séances ?"}
+  ]},
+  "s7-1": { titre:"Séance libre — la liberté aquatique", duree:"30 min", steps:[
+    {t:"instruction", x:"Dernière semaine. Pas d'exercice imposé. Cette séance est un espace blanc. La liberté ne s'apprend pas — elle s'expérimente. Lis ce qui suit, puis va dans l'eau faire ce que tu veux."},
+    {t:"voix", x:"Sept semaines. Tu es arrivé à la dernière semaine. Ce n'est pas anodin. La plupart des adultes aquaphobes n'ont jamais atteint ce stade parce qu'ils ont abandonné avant. Tu as tenu."},
+    {t:"voix", x:"La liberté aquatique selon les recherches en psychologie de la peur : ce n'est pas l'absence de toute sensation inconfortable dans l'eau. C'est la capacité à être dans l'eau avec des sensations inconfortables sans que ces sensations dictent ton comportement."},
+    {t:"voix", x:"Un nageur non-anxieux peut avoir froid, avaler un peu d'eau, perdre pied une seconde — et il continue. Pas parce qu'il n'a pas ressenti quelque chose, mais parce que ces sensations ne déclenchent plus de réponse de fuite. C'est là où tu en es, ou presque."},
+    {t:"respiration", x:"4 cycles 4-6. Pendant le dernier, pose-toi cette question : qu'est-ce que j'ai envie de faire dans l'eau aujourd'hui ? Laisse la réponse venir.", timer:40},
+    {t:"pause", x:"30 minutes. Pas de consigne. Pas d'objectif. Pas de performance. Juste toi et l'eau. Fais ce que tu veux — nage vite, lentement, flotte, plonge, joue. Le seul critère : que ça vienne de toi.", timer:1800},
+    {t:"fin", x:"Qu'est-ce que tu as choisi de faire — et pourquoi ? Est-ce quelque chose que tu aurais choisi il y a 7 semaines ?"}
+  ]},
+  "s7-2": { titre:"Test final 200m — démonstration à toi-même", duree:"35 min", steps:[
+    {t:"instruction", x:"Test de performance finale. 200 mètres continus. Ce n'est pas une compétition — c'est une démonstration. La comparaison qui compte est interne : qui tu étais en séance 1, qui tu es maintenant."},
+    {t:"voix", x:"200 mètres. 8 longueurs. Rappelle-toi où tu en étais en séance 1 — tu étais peut-être au bord, les pieds dans l'eau, à respirer pour calmer ton cœur. Aujourd'hui tu prépares 200 mètres en eau profonde avec une technique crawl. Ce n'est pas de la magie — c'est du travail cumulé sur 7 semaines."},
+    {t:"respiration", x:"Rituel pré-performance — 8 cycles 4-6. C'est un rituel maintenant, pas une technique. Ton système nerveux connaît ce signal et sait quoi faire : descendre en mode parasympathique.", timer:80},
+    {t:"exercice", x:"Échauffement obligatoire — 2 x 25m très lents : les 200m commencent avec un corps chaud. Un corps froid stresse plus facilement.", timer:null},
+    {t:"voix", x:"Stratégie des 200m : découpe en 4 blocs de 50m. Bloc 1 (0-50m) : installation du rythme. Bloc 2 (50-100m) : régime de croisière. Bloc 3 (100-150m) : le mur — tu le connais. Ancrage je continue. Bloc 4 (150-200m) : dernière ligne droite. Pas d'accélération — juste terminer."},
+    {t:"exercice", x:"Départ des 200m : pars. Rythme qui tient 8 longueurs. Pas ton maximum — ton rythme durable. Sur chaque virage, 3 secondes de contact avec le bord, rien de plus. Technique crawl : position horizontale, entrée de main propre, rotation de tête.", timer:null},
+    {t:"voix", x:"Bloc 3 — si la tentation d'arrêter arrive : cette sensation est de l'information, pas un ordre. Ton corps a les réserves pour continuer. Ralentis légèrement si nécessaire. Expire plus long. Rappelle-toi la séance 1."},
+    {t:"pause", x:"Bord d'arrivée : reste dans l'eau 30 secondes après avoir terminé. Mains sur le bord. Corps dans l'eau. Ressens ça complètement. Ce moment est rare.", timer:30},
+    {t:"scan", x:"Scan post-200m : comment est ton corps ? Fatigué mais calme ? Soulagé ? Quelle est la première pensée qui est venue quand tu as touché le bord d'arrivée ?"},
+    {t:"fin", x:"Distance finale : _____ mètres. Compare ton score de confiance séance 1 vs maintenant. Qu'est-ce qui a changé dans l'eau ? Et en dehors de l'eau ?"}
+  ]},
+  "s7-3": { titre:"Séance d'ouverture — transfert vers le monde réel", duree:"Variable", steps:[
+    {t:"instruction", x:"Séance finale. Transfert vers un nouvel environnement : lac, mer, ou piscine inconnue. C'est la séance la plus importante du programme — elle valide que ce que tu as appris ne reste pas dans cette piscine."},
+    {t:"voix", x:"Le vrai test de tout programme de désensibilisation, ce n'est pas ce qui se passe dans l'environnement d'entraînement. C'est ce qui se passe ailleurs. La généralisation — transférer les nouvelles réponses dans de nouveaux contextes — est la dernière étape."},
+    {t:"voix", x:"Avant d'entrer dans ce nouvel environnement : arrête-toi. Observe. Un lac n'est pas une piscine. Une mer n'est pas un lac. Les différences sont réelles : température, visibilité, fond, vagues. Ton cerveau va les détecter et peut envoyer un signal d'alarme. C'est normal et attendu."},
+    {t:"respiration", x:"Rituel d'ancrage : 6 cycles 4-6. Pendant le dernier cycle, dis-toi : les outils que j'ai appris fonctionnent ici aussi. La respiration 4-6 fonctionne ici. La flottaison fonctionne ici. La technique crawl fonctionne ici. Les principes physiques sont universels.", timer:60},
+    {t:"exercice", x:"Phase d'apprivoisement — ne saute pas l'étape : entre dans l'eau progressivement même si tu te sens confiant. Pieds, genoux, hanches, épaules. Sens la température. Laisse ton système nerveux enregistrer que cet environnement n'est pas hostile avant de nager."},
+    {t:"voix", x:"Spécificités par environnement. Mer : les vagues changent ton équilibre — respire entre les vagues, pas dans l'écume. Le sel augmente ta flottabilité — tu flottes plus facilement qu'en piscine. Lac : température souvent plus froide — le choc thermique peut accélérer le rythme cardiaque les 30 premières secondes, c'est normal."},
+    {t:"exercice", x:"Nage de reconnaissance — 5 minutes libres : explore l'environnement. Pas de distance imposée. Juste te mouvoir et observer comment ton corps répond. Utilise tes outils si l'anxiété monte — 4-6, scan, expiration longue.", timer:300},
+    {t:"voix", x:"Si l'anxiété est plus élevée qu'en piscine : c'est de la généralisation en cours, pas un recul. Ton cerveau apprend que ce nouvel environnement n'est pas plus dangereux. Ça prend quelques minutes. Reste. Ne sors pas à la première vague d'inconfort."},
+    {t:"exercice", x:"Exercice de transfert : reproduis un exercice de ton choix parmi ceux du programme — flottaison dorsale, crawl 25m, ou plongée. Constate qu'il fonctionne ici aussi."},
+    {t:"scan", x:"Scan final du programme complet : comment est ton corps dans l'eau aujourd'hui, dans cet environnement inconnu, comparé à la toute première séance ? Mesure la distance entre les deux états. C'est le chemin que tu as parcouru."},
+    {t:"fin", x:"Bilan final — 3 questions : 1) Quelle est la victoire dont tu es le plus fier ? 2) Quel exercice t'a le plus transformé ? 3) Qu'est-ce que tu veux continuer à développer ? Ces réponses sont ton point de départ pour la suite."}
+  ]}
+};
+
+const WEEKS = [
+  { num:1, title:"Apprivoiser l'eau", color:"#0EA5E9", icon:"🌊",
+    objectif:"Créer un premier lien de confiance avec l'eau sans pression",
+    seances:[
+      {id:"s1-1",titre:"Prise de contact",duree:"20 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Observation, respiration, pieds dans l'eau. Protocole d'exposition initiale sans immersion."},
+      {id:"s1-2",titre:"Contact corporel",duree:"25 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Entrée progressive dans l'eau, marche, contact du visage. Désensibilisation somatique."},
+      {id:"s1-3",titre:"Flottaison",duree:"30 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Flottaison dorsale avec appui progressif. Poussée d'Archimède, relâchement musculaire."},
+    ]},
+  { num:2, title:"Maîtriser la respiration", color:"#06B6D4", icon:"💨",
+    objectif:"Contrôler l'expiration dans l'eau et les premières apnées",
+    seances:[
+      {id:"s2-1",titre:"Expiration subaquatique",duree:"25 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Souffler sous l'eau par le nez et la bouche. 30 expirations progressives."},
+      {id:"s2-2",titre:"Apnée statique",duree:"25 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Apnée 5 à 12 secondes. Gestion du signal CO2. Dissocier inconfort et danger."},
+      {id:"s2-3",titre:"Respiration en déplacement",duree:"30 min",profil:["Anxieux","Non-nageur","Rouillé"],desc:"Rotation de tête pour respirer en crawl. 3 coups de bras, 1 respiration. 15m max."},
+    ]},
+  { num:3, title:"Technique crawl", color:"#10B981", icon:"🏊",
+    objectif:"Apprendre les fondamentaux du crawl : position, kick, traction",
+    seances:[
+      {id:"s3-1",titre:"Position du corps",duree:"30 min",profil:["Non-nageur","Anxieux","Rouillé"],desc:"Alignement horizontal, gainage aquatique, glisse depuis le bord. La fondation de tout."},
+      {id:"s3-2",titre:"Battement de jambes",duree:"30 min",profil:["Non-nageur","Anxieux","Rouillé"],desc:"Kick crawl : amplitude réduite, chevilles souples, genoux quasi tendus. Planche 2x25m."},
+      {id:"s3-3",titre:"Traction des bras",duree:"35 min",profil:["Non-nageur","Anxieux","Rouillé"],desc:"Entrée de main, coude haut, traction vers la hanche, rotation de buste. 1 bras à la fois."},
+    ]},
+  { num:4, title:"Conquérir la profondeur", color:"#0284C7", icon:"⬇️",
+    objectif:"Appliquer la technique en eau profonde sans panique",
+    seances:[
+      {id:"s4-1",titre:"Traverser la ligne",duree:"30 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"Exposition graduée à la profondeur. Crawl 10m en grand bain. Désensibilisation par paliers."},
+      {id:"s4-2",titre:"Crawl en eau profonde",duree:"30 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"Flottaison dorsale autonome + 2x25m crawl en grand bain. Technique sous pression émotionnelle."},
+      {id:"s4-3",titre:"Exploration verticale",duree:"30 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"Plongée en apnée, récupération d'objet au fond. Inverser la peur du fond."},
+    ]},
+  { num:5, title:"Construire l'endurance", color:"#0369A1", icon:"💪",
+    objectif:"Nager plus longtemps, plus loin, avec technique et sérénité",
+    seances:[
+      {id:"s5-1",titre:"Crawl complet assemblé",duree:"35 min",profil:["Non-nageur","Anxieux","Rouillé"],desc:"Assemblage final : position, kick, traction, respiration. 4x25m par focus + 50m continu."},
+      {id:"s5-2",titre:"100m continus",duree:"35 min",profil:["Anxieux","Rouillé"],desc:"Premier effort significatif. Stratégie mentale par phases. Gestion du doute à mi-parcours."},
+      {id:"s5-3",titre:"Nage en open space",duree:"30 min",profil:["Anxieux","Rouillé"],desc:"Nager sans couloirs. Diagonales, cercles, point mort central. Entraînement à l'orientation libre."},
+    ]},
+  { num:6, title:"Situations inattendues", color:"#1D4ED8", icon:"⚡",
+    objectif:"Garder le calme face à l'imprévu, nager sans les yeux",
+    seances:[
+      {id:"s6-1",titre:"Chute simulée",duree:"30 min",profil:["Anxieux","Rouillé"],desc:"5 entrées dans l'eau non planifiées. Expiration réflexe, orientation, remontée autonome."},
+      {id:"s6-2",titre:"Proprioception aquatique",duree:"30 min",profil:["Anxieux","Rouillé"],desc:"Nage sans lunettes, yeux mi-fermés, yeux fermés. Schéma corporel aquatique."},
+      {id:"s6-3",titre:"Autonomie totale",duree:"35 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"Flottaison, 2x50m, plongée — tout en autonomie complète. Test de ce qui est vraiment intégré."},
+    ]},
+  { num:7, title:"Liberté aquatique", color:"#4F46E5", icon:"🏆",
+    objectif:"Nager seul, serein, dans n'importe quelle situation",
+    seances:[
+      {id:"s7-1",titre:"Séance libre",duree:"30 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"30 minutes sans consigne. Tu choisis. La liberté aquatique s'expérimente, pas s'explique."},
+      {id:"s7-2",titre:"Test 200 mètres",duree:"35 min",profil:["Anxieux","Rouillé","Non-nageur"],desc:"200m crawl continu. Démonstration à toi-même du chemin parcouru depuis la séance 1."},
+      {id:"s7-3",titre:"Séance d'ouverture",duree:"Variable",profil:["Anxieux","Rouillé","Non-nageur"],desc:"Lac, mer ou piscine inconnue. Transfert vers le monde réel. La vraie validation finale."},
+    ]},
+];
+// ==============================================
+// STATE
+// ==============================================
+const state = {
+  view: 'home',
+  completed: {},
+  scores: {},
+  notes: {},
+  curWeek: null,
+  curSeance: null,
+  curStep: 0,
+  tempScore: 5,
+  tempNote: '',
+  checkinDone: false,
+  allStepsOpen: false,
+  timers: {},
+};
+
+function saveState() {
+  try {
+    localStorage.setItem('lgb_completed', JSON.stringify(state.completed));
+    localStorage.setItem('lgb_scores', JSON.stringify(state.scores));
+    localStorage.setItem('lgb_notes', JSON.stringify(state.notes));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const c = localStorage.getItem('lgb_completed');
+    const s = localStorage.getItem('lgb_scores');
+    const n = localStorage.getItem('lgb_notes');
+    if (c) state.completed = JSON.parse(c);
+    if (s) state.scores = JSON.parse(s);
+    if (n) state.notes = JSON.parse(n);
+  } catch(e) {}
+}
+
+// ==============================================
+// HELPERS
+// ==============================================
+const TOTAL = 21;
+function doneCount() { return Object.values(state.completed).filter(Boolean).length; }
+function pct() { return Math.round((doneCount() / TOTAL) * 100); }
+function curWeekData() {
+  const idx = WEEKS.findIndex(w => w.seances.some(s => !state.completed[s.id]));
+  return idx >= 0 ? WEEKS[idx] : WEEKS[WEEKS.length-1];
+}
+function avgScore() {
+  const vals = Object.values(state.scores).filter(Boolean);
+  if (!vals.length) return null;
+  return (vals.reduce((a,b) => a+b, 0) / vals.length).toFixed(1);
+}
+function weekDone(week) { return week.seances.filter(s => state.completed[s.id]).length; }
+function tagClass(p) { return p==='Anxieux'?'tag-anxieux':p==='Rouille'?'tag-rouille':p==='Rouillé'?'tag-rouille':'tag-non'; }
+
+function navigate(view) {
+  clearAllTimers();
+  state.view = view;
+  state.allStepsOpen = false;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function openSeance(weekIdx, seanceIdx) {
+  clearAllTimers();
+  state.curWeek = WEEKS[weekIdx];
+  state.curSeance = WEEKS[weekIdx].seances[seanceIdx];
+  state.curStep = 0;
+  state.tempScore = state.scores[state.curSeance.id] || 5;
+  state.tempNote = state.notes[state.curSeance.id] || '';
+  state.checkinDone = !!state.completed[state.curSeance.id];
+  state.allStepsOpen = false;
+  state.timers = {};
+  state.view = 'seance';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function clearAllTimers() {
+  Object.values(state.timers).forEach(t => { if (t && t.intervalId) clearInterval(t.intervalId); });
+  state.timers = {};
+}
+
+function setScore(n) { state.tempScore = n; render(); }
+
+function saveCheckin() {
+  const id = state.curSeance.id;
+  state.completed[id] = true;
+  state.scores[id] = state.tempScore;
+  state.notes[id] = state.tempNote;
+  state.checkinDone = true;
+  saveState();
+  render();
+}
+
+function goStep(dir) {
+  const sc = SCRIPTS[state.curSeance.id];
+  if (!sc) return;
+  const newStep = state.curStep + dir;
+  if (newStep < 0 || newStep >= sc.steps.length) return;
+  const t = state.timers[state.curStep];
+  if (t && t.intervalId) clearInterval(t.intervalId);
+  state.curStep = newStep;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function startTimer(stepIdx, duration) {
+  if (state.timers[stepIdx] && state.timers[stepIdx].running) {
+    clearInterval(state.timers[stepIdx].intervalId);
+    state.timers[stepIdx].running = false;
+    state.timers[stepIdx].intervalId = null;
+    render();
+    return;
+  }
+  if (!state.timers[stepIdx]) {
+    state.timers[stepIdx] = { running: false, remaining: duration, intervalId: null };
+  }
+  state.timers[stepIdx].running = true;
+  state.timers[stepIdx].intervalId = setInterval(() => {
+    state.timers[stepIdx].remaining--;
+    if (state.timers[stepIdx].remaining <= 0) {
+      clearInterval(state.timers[stepIdx].intervalId);
+      state.timers[stepIdx].running = false;
+      state.timers[stepIdx].intervalId = null;
+      state.timers[stepIdx].remaining = 0;
+    }
+    renderTimerOnly(stepIdx);
+  }, 1000);
+  render();
+}
+
+function resetTimer(stepIdx, duration) {
+  if (state.timers[stepIdx] && state.timers[stepIdx].intervalId) {
+    clearInterval(state.timers[stepIdx].intervalId);
+  }
+  state.timers[stepIdx] = { running: false, remaining: duration, intervalId: null };
+  render();
+}
+
+function renderTimerOnly(stepIdx) {
+  const el = document.getElementById('timer_' + stepIdx);
+  if (!el) return;
+  const t = state.timers[stepIdx];
+  if (!t) return;
+  const m = Math.floor(t.remaining / 60);
+  const s = t.remaining % 60;
+  const display = m > 0 ? (m + ':' + String(s).padStart(2,'0')) : (s + 's');
+  const done = t.remaining === 0;
+  el.textContent = done ? 'Termine' : display;
+  el.style.color = done ? '#34D399' : (t.running ? '#FCA5A5' : '#38BDF8');
+}
+
+function formatTime(secs) {
+  if (!secs) return '';
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return m > 0 ? (m + ':' + String(s).padStart(2,'0')) : (s + 's');
+}
+
+// ==============================================
+// RENDER HELPERS
+// ==============================================
+function navBar() {
+  const tabs = [
+    {id:'home',icon:'🏠',label:'Accueil'},
+    {id:'programme',icon:'📅',label:'Programme'},
+    {id:'journal',icon:'📊',label:'Journal'},
+    {id:'profil',icon:'👤',label:'Profil'}
+  ];
+  const v = state.view === 'seance' ? 'programme' : state.view;
+  return '<div class="nav-bar"><div class="nav-bar-inner">' + tabs.map(function(t) {
+    return '<button class="nav-btn ' + (v===t.id?'active':'') + '" onclick="navigate(\'' + t.id + '\')"><div class="icon">' + t.icon + '</div><div class="label">' + t.label + '</div></button>';
+  }).join('') + '</div></div><div style="height:72px"></div>';
+}
+
+function cleanText(rawText, seanceTitre) {
+  var text = rawText;
+  // Remove "Séance X — " or "Semaine X — " prefix
+  text = text.replace(/^(Séance|Semaine)\s+\d+[^—\-]*[—\-]\s*/i, '');
+  return text.trim();
+}
+
+function formatStepText(rawText, seanceTitre) {
+  var text = cleanText(rawText, seanceTitre);
+
+  // ── Numbered list: detect "1) ... 2) ... 3) ..."
+  if (/1\)/.test(text) && /2\)/.test(text)) {
+    var firstNum = text.indexOf('1)');
+    var intro = firstNum > 0 ? text.slice(0, firstNum).trim() : '';
+    var listPart = text.slice(firstNum);
+    var parts = listPart.split(/(?=\d+\))/).filter(function(p){ return p.trim(); });
+    var introHTML = intro ? '<p style="font-size:15px;line-height:1.7;color:#94A3B8;margin-bottom:14px;font-style:italic">' + intro + '</p>' : '';
+    var itemsHTML = parts.map(function(part) {
+      var m = part.match(/^(\d+)\)([\s\S]*)/);
+      if (!m) return '';
+      return '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px">'
+        + '<div style="min-width:26px;height:26px;border-radius:8px;background:rgba(14,165,233,0.15);border:1px solid rgba(14,165,233,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#38BDF8;flex-shrink:0">' + m[1] + '</div>'
+        + '<p style="font-size:15px;line-height:1.7;color:#E2E8F0;margin:0;padding-top:2px">' + m[2].trim() + '</p>'
+        + '</div>';
+    }).join('');
+    return introHTML + itemsHTML;
+  }
+
+  // ── Phase / Série / Bloc / Étape blocks
+  var phaseRe = /(?:Phase|Série|Bloc|Étape)\s+\d+\s*(?:—|-)/;
+  if (phaseRe.test(text)) {
+    var chunks = text.split(/(?=(?:Phase|Série|Bloc|Étape)\s+\d+\s*(?:—|-))/);
+    return chunks.map(function(chunk) {
+      chunk = chunk.trim();
+      if (!chunk) return '';
+      var hm = chunk.match(/^((?:Phase|Série|Bloc|Étape)\s+\d+)\s*(?:—|-)\s*([\s\S]*)/);
+      if (hm) {
+        return '<div style="margin-bottom:12px;padding:14px 14px;background:rgba(255,255,255,0.04);border-radius:12px;border-left:3px solid rgba(14,165,233,0.5)">'
+          + '<div style="font-size:11px;font-weight:700;color:#38BDF8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">' + hm[1] + '</div>'
+          + '<p style="font-size:15px;line-height:1.7;color:#E2E8F0;margin:0">' + hm[2].trim() + '</p>'
+          + '</div>';
+      }
+      return '<p style="font-size:15px;line-height:1.7;color:#CBD5E1;margin-bottom:8px">' + chunk + '</p>';
+    }).join('');
+  }
+
+  // ── Long text: split into readable paragraphs
+  if (text.length > 220) {
+    // Split on ". " followed by capital letter
+    var sentences = text.split(/(?<=\. )(?=[A-ZÀ-Ùa-z])/);
+    // Group sentences into paragraphs of ~2
+    var paras = [];
+    for (var i = 0; i < sentences.length; i += 2) {
+      paras.push(sentences.slice(i, i+2).join(' '));
+    }
+    return paras.map(function(p) {
+      return '<p style="font-size:15px;line-height:1.75;color:#CBD5E1;margin-bottom:12px">' + p.trim() + '</p>';
+    }).join('');
+  }
+
+  // ── Default: single paragraph
+  return '<p style="font-size:15px;line-height:1.75;color:#E2E8F0">' + text + '</p>';
+}
+
+function renderStepBlock(step, idx, seanceTitre) {
+  const meta = STEP_META[step.t] || STEP_META.voix;
+  const timer = step.timer;
+  const t = state.timers[idx];
+  const remaining = t ? t.remaining : timer;
+  const running = t ? t.running : false;
+  const done = t && t.remaining === 0;
+
+  // Color map per type
+  const colors = {
+    instruction: { bg:'rgba(100,116,139,0.08)', border:'rgba(100,116,139,0.2)', label:'#94A3B8', icon:'rgba(100,116,139,0.2)' },
+    voix:        { bg:'rgba(14,165,233,0.06)',  border:'rgba(14,165,233,0.18)', label:'#38BDF8', icon:'rgba(14,165,233,0.15)' },
+    respiration: { bg:'rgba(94,234,212,0.06)',  border:'rgba(94,234,212,0.2)',  label:'#5EEAD4', icon:'rgba(94,234,212,0.15)' },
+    exercice:    { bg:'rgba(165,180,252,0.06)', border:'rgba(165,180,252,0.2)', label:'#A5B4FC', icon:'rgba(165,180,252,0.15)' },
+    technique:   { bg:'rgba(16,185,129,0.06)',  border:'rgba(16,185,129,0.2)',  label:'#34D399', icon:'rgba(16,185,129,0.15)' },
+    pause:       { bg:'rgba(252,211,77,0.06)',  border:'rgba(252,211,77,0.2)',  label:'#FCD34D', icon:'rgba(252,211,77,0.15)' },
+    scan:        { bg:'rgba(196,181,253,0.06)', border:'rgba(196,181,253,0.2)', label:'#C4B5FD', icon:'rgba(196,181,253,0.15)' },
+    fin:         { bg:'rgba(52,211,153,0.06)',  border:'rgba(52,211,153,0.2)',  label:'#34D399', icon:'rgba(52,211,153,0.15)' },
+  };
+  const c = colors[step.t] || colors.voix;
+
+  let timerHTML = '';
+  if (timer) {
+    const display = done ? '✓ Terminé' : formatTime(remaining !== undefined ? remaining : timer);
+    const btnLabel = running ? '⏸ Pause' : (done ? '↺ Recommencer' : '▶ Lancer le chrono');
+    const btnCls = running ? 'timer-btn running' : 'timer-btn';
+    timerHTML = '<div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px">'
+      + '<button class="' + btnCls + '" onclick="' + (done ? 'resetTimer(' + idx + ',' + timer + ')' : 'startTimer(' + idx + ',' + timer + ')') + '">' + btnLabel + '</button>'
+      + '<span id="timer_' + idx + '" style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:' + (done?'#34D399':running?'#FCA5A5':'#38BDF8') + '">' + display + '</span>'
+      + '</div>';
+  }
+
+  const formattedText = formatStepText(step.x, seanceTitre);
+
+  return '<div style="background:' + c.bg + ';border:1px solid ' + c.border + ';border-radius:18px;padding:18px 18px 16px;margin-bottom:4px;animation:fadeUp .35s ease both">'
+    // Header row: icon + label
+    + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">'
+    + '<div style="width:32px;height:32px;border-radius:10px;background:' + c.icon + ';display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">' + meta.icon + '</div>'
+    + '<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:' + c.label + '">' + meta.label + '</span>'
+    + '</div>'
+    // Content
+    + '<div>' + formattedText + timerHTML + '</div>'
+    + '</div>';
+}
+
+function weekSeances(week, wIdx) {
+  return week.seances.map(function(s, si) {
+    const done = !!state.completed[s.id];
+    const score = state.scores[s.id];
+    return '<button class="seance-row" onclick="openSeance(' + wIdx + ',' + si + ')">'
+      + '<div style="width:28px;height:28px;border-radius:50%;background:' + (done?'#0EA5E9':'#0f172a') + ';border:' + (done?'none':'1px solid rgba(255,255,255,0.1)') + ';display:flex;align-items:center;justify-content:center;font-size:11px;color:' + (done?'#fff':'#475569') + ';flex-shrink:0;font-weight:700">' + (done?'✓':(si+1)) + '</div>'
+      + '<div style="flex:1;text-align:left"><div style="font-size:13px;font-weight:500;color:#e2e8f0">' + s.titre + '</div><div style="font-size:11px;color:#475569;margin-top:1px">' + s.duree + '</div></div>'
+      + (score ? '<div style="font-size:12px;color:#38BDF8;font-weight:700">' + score + '/10</div>' : '')
+      + '<div style="color:#1e293b;font-size:14px">›</div>'
+      + '</button>';
+  }).join('');
+}
+
+// ==============================================
+// VIEWS
+// ==============================================
+function renderHome() {
+  const cw = curWeekData();
+  const barsHTML = cw.seances.map(function(s) {
+    return '<div style="flex:1;height:3px;border-radius:3px;background:' + (state.completed[s.id]?'#0EA5E9':'#0f172a') + '"></div>';
+  }).join('');
+  return '<div class="wave-bg" style="padding-bottom:24px">'
+    + '<div class="wrap" style="padding-top:48px;padding-bottom:24px">'
+    + '<div class="fade-in">'
+    + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:18px"><svg width="32" height="32" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgb_logo" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="#020817"/><path d="M16 64 C30 48,44 80,60 62 C76 44,90 76,104 60" stroke="url(#lgb_logo)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M16 76 C30 60,44 92,60 74 C76 56,90 88,104 72" stroke="url(#lgb_logo)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.35"/></svg><span style="color:#38BDF8;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:600">Le Grand Bain</span></div>'
+    + '<h1 style="font-family:\'Playfair Display\',serif;font-size:44px;line-height:1.15;margin-bottom:10px">Du bord<br><span style="color:#38BDF8;font-style:italic">au large.</span></h1>'
+    + '<p style="color:#94A3B8;font-size:15px;line-height:1.65;max-width:360px;margin-bottom:26px">Le premier programme complet pour passer de l\'aquaphobie à la liberté totale dans l\'eau — technique crawl incluse.</p>'
+    + '</div>'
+    + '<div class="glass fade-in d1" style="border-radius:20px;padding:20px;margin-bottom:14px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:#94A3B8;font-size:13px">Ta progression</span><span style="color:#38BDF8;font-weight:700;font-size:17px">' + doneCount() + '<span style="color:#475569;font-size:12px;font-weight:400">/' + TOTAL + '</span></span></div>'
+    + '<div class="progress-track" style="margin-bottom:16px"><div class="progress-fill" style="width:' + pct() + '%"></div></div>'
+    + '<div style="display:flex">'
+    + '<div style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:#0EA5E9">' + pct() + '%</div><div style="font-size:11px;color:#475569;margin-top:2px">Completé</div></div>'
+    + '<div style="width:1px;background:rgba(255,255,255,0.06)"></div>'
+    + '<div style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:#10B981">' + (avgScore()||'—') + '</div><div style="font-size:11px;color:#475569;margin-top:2px">Score moyen</div></div>'
+    + '<div style="width:1px;background:rgba(255,255,255,0.06)"></div>'
+    + '<div style="flex:1;text-align:center"><div style="font-size:22px;font-weight:700;color:#8B5CF6">' + cw.num + '/7</div><div style="font-size:11px;color:#475569;margin-top:2px">Semaine</div></div>'
+    + '</div></div>'
+    + '<div class="fade-in d2">'
+    + '<button class="btn-primary" onclick="navigate(\'programme\')" style="margin-bottom:10px">Continuer le programme →</button>'
+    + '<div class="glass card-hover" onclick="navigate(\'programme\')" style="border-radius:18px;padding:16px">'
+    + '<div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;font-weight:600">Semaine en cours</div>'
+    + '<div style="display:flex;align-items:center;gap:14px"><div style="width:46px;height:46px;border-radius:14px;background:' + cw.color + '22;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">' + cw.icon + '</div>'
+    + '<div style="flex:1"><div style="font-weight:600;font-size:15px">' + cw.title + '</div><div style="font-size:12px;color:#64748B;margin-top:2px">' + cw.objectif + '</div></div>'
+    + '<div style="color:#334155">›</div></div>'
+    + '<div style="display:flex;gap:6px;margin-top:12px">' + barsHTML + '</div>'
+    + '</div></div></div></div>'
+    + navBar();
+}
+
+function renderProgramme() {
+  const cw = curWeekData();
+  const weeksHTML = WEEKS.map(function(week, wIdx) {
+    const wd = weekDone(week);
+    const isActive = week.num === cw.num;
+    const isDone = wd === 3;
+    return '<div class="glass" style="border-radius:20px;padding:18px 18px 14px;margin-bottom:14px">'
+      + '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">'
+      + '<div style="width:46px;height:46px;border-radius:14px;background:' + week.color + '20;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">' + (isDone?'✅':week.icon) + '</div>'
+      + '<div style="flex:1"><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap"><span style="font-size:11px;color:#475569">Semaine ' + week.num + '</span>'
+      + (isActive?'<span style="font-size:10px;background:rgba(14,165,233,0.15);color:#38BDF8;padding:1px 8px;border-radius:20px;border:1px solid rgba(14,165,233,0.3)">En cours</span>':'')
+      + (isDone?'<span style="font-size:10px;background:rgba(16,185,129,0.1);color:#34D399;padding:1px 8px;border-radius:20px;border:1px solid rgba(16,185,129,0.25)">Terminee</span>':'')
+      + '</div><div style="font-weight:600;font-size:15px">' + week.title + '</div></div>'
+      + '<div style="font-size:13px;color:#334155;font-weight:600">' + wd + '/3</div></div>'
+      + '<div class="progress-track" style="margin-bottom:14px"><div class="progress-fill" style="width:' + ((wd/3)*100) + '%;background:' + week.color + '"></div></div>'
+      + weekSeances(week, wIdx)
+      + '</div>';
+  }).join('');
+
+  return '<div class="wrap" style="padding-top:40px;padding-bottom:24px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px">'
+    + '<div><div style="font-size:11px;color:#475569;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px">Le Grand Bain</div>'
+    + '<h2 style="font-family:\'Playfair Display\',serif;font-size:28px;font-weight:700">Programme</h2></div>'
+    + '<div class="glass" style="border-radius:14px;padding:8px 14px;text-align:center"><div style="color:#38BDF8;font-weight:700;font-size:16px">' + doneCount() + '/' + TOTAL + '</div><div style="color:#475569;font-size:10px">séances</div></div>'
+    + '</div>' + weeksHTML + '</div>' + navBar();
+}
+
+function renderSeance() {
+  const s = state.curSeance;
+  const w = state.curWeek;
+  if (!s || !w) return renderProgramme();
+  const sc = SCRIPTS[s.id];
+  if (!sc) return renderProgramme();
+
+  const steps = sc.steps;
+  const totalSteps = steps.length;
+  const cur = state.curStep;
+  const step = steps[cur];
+  const isFirst = cur === 0;
+  const isLast = cur === totalSteps - 1;
+  const isFin = step.t === 'fin';
+
+  const dotsHTML = steps.map(function(st, i) {
+    let cls = i < cur ? 'done' : (i === cur ? 'current' : '');
+    return '<div class="progress-dot ' + cls + '"></div>';
+  }).join('');
+
+  const scoreHTML = [1,2,3,4,5,6,7,8,9,10].map(function(n) {
+    return '<button class="score-pill ' + (state.tempScore===n?'selected':'') + '" onclick="setScore(' + n + ')">' + n + '</button>';
+  }).join('');
+
+  const checkinHTML = state.checkinDone
+    ? '<div class="pop" style="text-align:center;padding:24px 16px">'
+      + '<div style="font-size:42px;margin-bottom:8px">✅</div>'
+      + '<div style="font-weight:600;font-size:16px;margin-bottom:4px">Séance validée !</div>'
+      + '<div style="color:#38BDF8;font-size:14px">Score : ' + state.scores[s.id] + '/10</div>'
+      + (state.notes[s.id] ? '<div style="color:#475569;font-size:12px;font-style:italic;margin-top:8px;max-width:280px;margin-left:auto;margin-right:auto">"' + state.notes[s.id] + '"</div>' : '')
+      + '<button class="btn-ghost" style="margin-top:12px;text-decoration:underline" onclick="editCheckin()">Modifier</button></div>'
+    : '<div>'
+      + '<div style="font-size:13px;color:#94A3B8;margin-bottom:12px">Score de confiance</div>'
+      + '<div class="score-grid">' + scoreHTML + '</div>'
+      + '<div style="font-size:13px;color:#94A3B8;margin-bottom:8px">' + step.x + '</div>'
+      + '<textarea id="noteInput" placeholder="Écris ton observation ici..." rows="3">' + state.tempNote + '</textarea>'
+      + '<button class="btn-primary" onclick="submitCheckin()" style="margin-top:12px">Valider la séance ✓</button>'
+      + '</div>';
+
+  const allStepsHTML = steps.map(function(st, i) {
+    const m = STEP_META[st.t] || STEP_META.voix;
+    const isCur = i === cur;
+    return '<div onclick="jumpStep(' + i + ')" style="display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-radius:10px;cursor:pointer;background:' + (isCur?'rgba(14,165,233,0.1)':'transparent') + ';border:' + (isCur?'1px solid rgba(14,165,233,0.25)':'1px solid transparent') + ';margin-bottom:4px;transition:background .15s">'
+      + '<div style="font-size:12px;flex-shrink:0;padding-top:1px">' + m.icon + '</div>'
+      + '<div><div style="font-size:10px;color:' + (isCur?'#38BDF8':'#475569') + ';font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">' + m.label + '</div>'
+      + '<div style="font-size:12px;color:' + (isCur?'#e2e8f0':'#64748B') + ';line-height:1.5">' + (st.x.length > 80 ? st.x.slice(0,80)+'…' : st.x) + '</div></div>'
+      + '</div>';
+  }).join('');
+
+  // Compute session number across all weeks
+  var seanceNum = 0;
+  var foundSeance = false;
+  for (var wi = 0; wi < WEEKS.length && !foundSeance; wi++) {
+    for (var si2 = 0; si2 < WEEKS[wi].seances.length && !foundSeance; si2++) {
+      seanceNum++;
+      if (WEEKS[wi].seances[si2].id === s.id) foundSeance = true;
+    }
+  }
+
+  return '<div style="background:linear-gradient(160deg,' + w.color + '18 0%,transparent 50%)">'
+    + '<div class="wrap" style="padding-top:28px;padding-bottom:20px">'
+    + '<button class="btn-ghost" style="margin-bottom:20px;display:flex;align-items:center;gap:6px;font-size:13px" onclick="navigate(\'programme\')">← Programme</button>'
+
+    // Séance number badge + week label
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">'
+    + '<div style="background:' + w.color + '22;border:1px solid ' + w.color + '44;border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:6px">'
+    + '<span style="font-size:16px">' + w.icon + '</span>'
+    + '<span style="font-size:12px;color:' + w.color + ';font-weight:600">Séance ' + seanceNum + '</span>'
+    + '</div>'
+    + '<div style="font-size:12px;color:#475569">S' + w.num + ' · ' + s.duree + '</div>'
+    + '</div>'
+
+    // Big title
+    + '<h1 style="font-family:\'Playfair Display\',serif;font-size:30px;line-height:1.2;margin-bottom:6px">' + s.titre + '</h1>'
+    + '<div style="font-size:13px;color:#64748B;margin-bottom:14px">' + w.title + '</div>'
+
+    // Profil tags
+    + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">' + s.profil.map(function(p){ return '<span class="tag ' + tagClass(p) + '">' + p + '</span>'; }).join('') + '</div>'
+
+    // Progress dots
+    + '<div style="display:flex;align-items:center;gap:8px">'
+    + '<div class="progress-dots">' + dotsHTML + '</div>'
+    + '<span style="font-size:11px;color:#475569;white-space:nowrap;margin-left:4px">' + (cur+1) + ' / ' + totalSteps + '</span>'
+    + '</div>'
+    + '</div></div>'
+    + '<div class="wrap" style="padding-bottom:24px">'
+    + '<div style="min-height:200px">'
+    + (isFin
+      ? '<div class="glass" style="border-radius:20px;padding:20px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;font-size:13px">✓</div><div style="font-weight:600;font-size:15px">Check-in post-séance</div></div>' + checkinHTML + '</div>'
+      : renderStepBlock(step, cur, s.titre))
+    + '</div>'
+    + '<div class="step-nav">'
+    + '<button class="step-nav-btn" onclick="goStep(-1)" ' + (isFirst?'disabled':'') + '>← Précédent</button>'
+    + '<div style="font-size:12px;color:#334155;font-weight:500">' + ((STEP_META[step.t]||STEP_META.voix).label) + '</div>'
+    + '<button class="step-nav-btn primary" onclick="goStep(1)" ' + (isLast?'disabled':'') + '>Suivant →</button>'
+    + '</div>'
+    + '<div class="glass" style="border-radius:16px;overflow:hidden;margin-top:14px">'
+    + '<button style="width:100%;padding:14px 18px;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:inherit" onclick="toggleAllSteps()">'
+    + '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:14px">📋</span><span style="font-weight:600;font-size:14px;color:#e2e8f0">Voir la séance complète</span></div>'
+    + '<span id="allStepsArrow" class="accordion-arrow ' + (state.allStepsOpen?'open':'') + '" style="color:#334155;font-size:20px">›</span>'
+    + '</button>'
+    + '<div id="allStepsBody" class="accordion-body ' + (state.allStepsOpen?'open':'') + '"><div style="padding:0 16px 16px">' + allStepsHTML + '</div></div>'
+    + '</div></div>'
+    + navBar();
+}
+
+function renderJournal() {
+  const cw = curWeekData();
+  const allSeances = WEEKS.reduce(function(acc, w) { return acc.concat(w.seances); }, []);
+  const barsHTML = allSeances.map(function(s) {
+    const sc = state.scores[s.id];
+    const h = sc ? Math.round((sc/10)*68) : 4;
+    return '<div class="chart-bar"><div class="chart-fill ' + (sc?'done':'') + '" style="height:' + h + 'px"></div>' + (sc?'<div style="font-size:9px;color:#475569">' + sc + '</div>':'') + '</div>';
+  }).join('');
+
+  const withNotes = allSeances.filter(function(s) { return state.notes[s.id]; });
+  const notesHTML = withNotes.length === 0
+    ? '<div class="glass" style="border-radius:18px;padding:24px;text-align:center;color:#334155;font-size:13px">Tes observations apparaîtront ici après chaque séance validée.</div>'
+    : withNotes.map(function(s) {
+        const week = WEEKS.find(function(w) { return w.seances.some(function(x) { return x.id===s.id; }); });
+        return '<div class="glass" style="border-radius:16px;padding:16px;margin-bottom:10px">'
+          + '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><div><span style="font-size:11px;color:#475569">S' + week.num + ' · </span><span style="font-size:14px;font-weight:500">' + s.titre + '</span></div>'
+          + '<span style="color:#38BDF8;font-weight:700;font-size:14px">' + state.scores[s.id] + '/10</span></div>'
+          + '<p style="color:#64748B;font-size:13px;font-style:italic">"' + state.notes[s.id] + '"</p></div>';
+      }).join('');
+
+  return '<div class="wrap" style="padding-top:40px;padding-bottom:24px">'
+    + '<div style="font-size:11px;color:#475569;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px">Le Grand Bain</div>'
+    + '<h2 style="font-family:\'Playfair Display\',serif;font-size:28px;margin-bottom:24px">Journal</h2>'
+    + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">'
+    + '<div class="glass" style="border-radius:16px;padding:16px 12px;text-align:center"><div style="font-size:24px;font-weight:700;color:#0EA5E9">' + doneCount() + '/' + TOTAL + '</div><div style="font-size:11px;color:#475569;margin-top:3px">Séances</div></div>'
+    + '<div class="glass" style="border-radius:16px;padding:16px 12px;text-align:center"><div style="font-size:24px;font-weight:700;color:#10B981">' + (avgScore()||'—') + '</div><div style="font-size:11px;color:#475569;margin-top:3px">Score moy.</div></div>'
+    + '<div class="glass" style="border-radius:16px;padding:16px 12px;text-align:center"><div style="font-size:24px;font-weight:700;color:#8B5CF6">' + cw.num + '/7</div><div style="font-size:11px;color:#475569;margin-top:3px">Semaine</div></div>'
+    + '</div>'
+    + (Object.keys(state.scores).length > 0
+      ? '<div class="glass" style="border-radius:20px;padding:20px;margin-bottom:16px"><div style="font-weight:600;margin-bottom:16px;font-size:14px">Evolution de la confiance</div><div style="display:flex;align-items:flex-end;gap:4px;height:88px">' + barsHTML + '</div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:10px;color:#334155">S1</span><span style="font-size:10px;color:#334155">S7</span></div></div>'
+      : '')
+    + '<div style="font-weight:600;font-size:14px;margin-bottom:12px">Observations</div>'
+    + notesHTML + '</div>' + navBar();
+}
+
+function renderProfil() {
+  const profiles = [
+    {emoji:'😰',title:'Nageur anxieux',desc:'Tu sais nager techniquement mais tu paniques en eau profonde, tu t\'épuises rapidement, ou tu perds confiance dès que les pieds ne touchent plus le fond.',badge:'Profil le plus fréquent',bc:'#fda4af',bb:'rgba(244,63,94,0.1)',bbo:'rgba(244,63,94,0.2)'},
+    {emoji:'🔧',title:'Nageur rouillé',desc:'Tu as appris à nager enfant mais tu n\'as pas nagé depuis des années. Tu as les bases mais tu as perdu la confiance et les automatismes.',badge:'Reprise progressive',bc:'#5eead4',bb:'rgba(20,184,166,0.1)',bbo:'rgba(20,184,166,0.2)'},
+    {emoji:'🌱',title:'Non-nageur',desc:'Tu n\'as jamais vraiment appris à nager, ou tes apprentissages passés n\'ont pas fonctionné. Tu pars de zéro — et c\'est parfaitement normal.',badge:'Départ de zéro',bc:'#fcd34d',bb:'rgba(245,158,11,0.1)',bbo:'rgba(245,158,11,0.2)'},
+  ];
+
+  return '<div class="wrap" style="padding-top:40px;padding-bottom:24px">'
+    + '<div style="font-size:11px;color:#475569;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px">Le Grand Bain</div>'
+    + '<h2 style="font-family:\'Playfair Display\',serif;font-size:28px;margin-bottom:8px">Ton profil</h2>'
+    + '<p style="color:#64748B;font-size:14px;margin-bottom:24px;line-height:1.6">Identifie-toi pour personnaliser chaque séance selon ton niveau de départ.</p>'
+    + profiles.map(function(p) {
+        return '<div class="glass" style="border-radius:20px;padding:18px;margin-bottom:12px"><div style="display:flex;gap:14px"><div style="font-size:28px;flex-shrink:0">' + p.emoji + '</div><div style="flex:1"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap"><span style="font-weight:600;font-size:15px">' + p.title + '</span><span style="font-size:10px;padding:2px 8px;border-radius:20px;background:' + p.bb + ';color:' + p.bc + ';border:1px solid ' + p.bbo + '">' + p.badge + '</span></div><p style="color:#64748B;font-size:13px;line-height:1.6">' + p.desc + '</p></div></div></div>';
+      }).join('')
+    + '<div class="glass" style="border-radius:20px;padding:18px;margin-bottom:14px"><div style="display:flex;gap:14px;align-items:center"><svg width="58" height="58" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lgb_c" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="#020817" stroke="rgba(14,165,233,0.3)" stroke-width="3"/><path d="M16 64 C30 48,44 80,60 62 C76 44,90 76,104 60" stroke="url(#lgb_c)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M16 76 C30 60,44 92,60 74 C76 56,90 88,104 72" stroke="url(#lgb_c)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.35"/></svg><div><div style="font-size:11px;color:#475569;margin-bottom:3px">Ton coach</div><div style="font-weight:600;font-size:15px">Maitre-Nageur Sauveteur</div><div style="color:#64748B;font-size:12px;margin-top:2px">Diplômé d\'État · Spécialiste confiance aquatique</div></div></div><div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)"><p style="color:#64748B;font-size:13px;line-height:1.65;font-style:italic">Ce programme ne t\'apprend pas juste à nager. Il t\'apprend pourquoi tu paniques — et comment construire une vraie liberté aquatique.</p></div></div>'
+    + '<div style="border-radius:20px;padding:18px;background:rgba(14,165,233,0.06);border:1px solid rgba(14,165,233,0.18)"><div style="display:flex;gap:12px"><div style="font-size:22px;flex-shrink:0">🛡️</div><div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Garantie 30 jours</div><p style="color:#64748B;font-size:13px;line-height:1.6">Suis les 3 premières semaines. Si tu ne constates aucune progression sur ton score de confiance, remboursement intégral sans question.</p></div></div></div>'
+    + '</div>' + navBar();
+}
+
+// ==============================================
+// MAIN RENDER
+// ==============================================
+function render() {
+  const app = document.getElementById('app');
+  switch(state.view) {
+    case 'home':      app.innerHTML = renderHome(); break;
+    case 'programme': app.innerHTML = renderProgramme(); break;
+    case 'seance':    app.innerHTML = renderSeance(); break;
+    case 'journal':   app.innerHTML = renderJournal(); break;
+    case 'profil':    app.innerHTML = renderProfil(); break;
+    default:          app.innerHTML = renderHome();
+  }
+}
+
+// ==============================================
+// GLOBAL HANDLERS
+// ==============================================
+window.navigate = navigate;
+window.openSeance = openSeance;
+window.setScore = setScore;
+window.goStep = goStep;
+window.jumpStep = function(idx) { state.curStep = idx; render(); window.scrollTo(0,0); };
+window.startTimer = startTimer;
+window.resetTimer = resetTimer;
+window.editCheckin = function() { state.checkinDone = false; render(); };
+window.submitCheckin = function() {
+  const el = document.getElementById('noteInput');
+  if (el) state.tempNote = el.value;
+  saveCheckin();
+};
+window.toggleAllSteps = function() {
+  state.allStepsOpen = !state.allStepsOpen;
+  const body = document.getElementById('allStepsBody');
+  const arrow = document.getElementById('allStepsArrow');
+  if (body) body.classList.toggle('open', state.allStepsOpen);
+  if (arrow) arrow.classList.toggle('open', state.allStepsOpen);
+};
+
+// Init
+loadState();
+render();
+</script>
+
+<!-- Install Banner for iOS -->
+<script>
+window.addEventListener('load', function() {
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = window.navigator.standalone;
+  var dismissed = localStorage.getItem('lgb_install_dismissed');
+  if (isIOS && !isStandalone && !dismissed) {
+    setTimeout(function() {
+      var banner = document.createElement('div');
+      banner.id = 'install-banner';
+      banner.style.cssText = 'position:fixed;bottom:80px;left:16px;right:16px;background:#0f172a;border:1px solid rgba(14,165,233,0.3);border-radius:18px;padding:16px 18px;z-index:999;display:flex;gap:14px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,0.5)';
+      banner.innerHTML = '<div style="font-size:32px;flex-shrink:0">🌊</div>'
+        + '<div style="flex:1"><div style="font-weight:600;font-size:14px;color:#e2e8f0;margin-bottom:3px">Installer l'app</div>'
+        + '<div style="font-size:12px;color:#64748B;line-height:1.5">Appuie sur <strong style="color:#38BDF8">Partager</strong> puis <strong style="color:#38BDF8">"Sur l'écran d'accueil"</strong></div></div>'
+        + '<button onclick="document.getElementById('install-banner').remove();localStorage.setItem('lgb_install_dismissed','1')" style="background:transparent;border:none;color:#475569;font-size:22px;cursor:pointer;padding:4px;line-height:1;flex-shrink:0">×</button>';
+      document.body.appendChild(banner);
+    }, 2500);
+  }
+});
+</script>
+
+</body>
